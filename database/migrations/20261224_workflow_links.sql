@@ -1,0 +1,45 @@
+-- Workflow links: vehicle readiness, delivery and collection, spare issue to job card
+CREATE TABLE vehicle_readiness (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'pending',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  vehicle_id BIGINT UNSIGNED NOT NULL,
+  contract_id BIGINT UNSIGNED NULL,
+  cleaned VARCHAR(64) NOT NULL,
+  fuel_ok VARCHAR(64) NOT NULL,
+  safety_ok VARCHAR(64) NOT NULL,
+  work_order_id BIGINT UNSIGNED NULL,
+  notes TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,vehicle_id) REFERENCES vehicles(tenant_id,id),
+  FOREIGN KEY(tenant_id,contract_id) REFERENCES contracts(tenant_id,id),
+  FOREIGN KEY(tenant_id,work_order_id) REFERENCES work_orders(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE vehicle_movements (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'scheduled',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  reservation_id BIGINT UNSIGNED NOT NULL,
+  kind VARCHAR(64) NOT NULL,
+  address TEXT NOT NULL,
+  scheduled_at DATETIME NOT NULL,
+  driver_id BIGINT UNSIGNED NULL,
+  charge DECIMAL(18,3) NULL,
+  notes TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,reservation_id) REFERENCES reservations(tenant_id,id),
+  FOREIGN KEY(tenant_id,driver_id) REFERENCES drivers(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE spare_requisitions ADD COLUMN job_id BIGINT UNSIGNED NULL, ADD CONSTRAINT fk_requisition_job FOREIGN KEY(tenant_id,job_id) REFERENCES work_orders(tenant_id,id);

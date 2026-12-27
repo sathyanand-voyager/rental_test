@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/domain.php';
+require_once __DIR__.'/connect.php';
 function integration_catalog(): array {
     static $catalog; if (!$catalog) $catalog=json_decode(file_get_contents(ROOT.'/config/integrations.json'),true,512,JSON_THROW_ON_ERROR); return $catalog;
 }
@@ -47,6 +48,7 @@ function integration_payload(array $u,array $c,string $operation,array $payload)
     if(isset($out['from'],$out['to']))must($out['to']>=$out['from'],'Invalid date range.');
     if(isset($out['currency']))must($out['currency']===$u['currency'],'Use company currency.');
     if($c['kind']==='payments'&&isset($out['invoice_id'])){$i=row_for($u,'invoices',$out['invoice_id']);must($i['status']==='posted'&&cents($out['amount'])<=invoice_balance($u,$i),'Payment request exceeds posted outstanding invoice.');}
+    if($c['kind']==='payments'&&$operation==='charge_recurring'){$r=row_for($u,'contracts',$out['contract_id']);must($r['status']==='active'&&cents($out['amount'])<=cents($r['rate_total']),'Invalid recurring charge.');}
     if($c['kind']==='payments'&&$operation==='authorize_deposit'){$r=row_for($u,'contracts',$out['contract_id']);must(in_array($r['status'],['draft','active'],true)&&cents($out['amount'])<=cents($r['deposit_required']),'Invalid deposit request.');}
     return $out;
 }
@@ -58,7 +60,10 @@ function integration_enqueue(array $u,int $cid,string $op,array $payload): int {
     });
 }
 function integration_transport(array $c,array $j): array {
-    $s=integration_settings($c);must(function_exists('curl_init'),'Install PHP cURL extension.');
+    $s=integration_settings($c);
+    // A provider-specific file in app/connectors may take over from the standard bridge.
+    $file=ROOT.'/app/connectors/'.$c['kind'].'.php';
+    if(isset(integration_catalog()[$c['kind']])&&is_file($file)){$own=(require $file)($c,$j,json_decode($j['payload'],true,512,JSON_THROW_ON_ERROR));if($own!==null)return $own;}must(function_exists('curl_init'),'Install PHP cURL extension.');
     $ips=gethostbynamel($s['host'])?:[];must(count($ips)>0,'Could not resolve bridge.');
     foreach($ips as $ip)must(filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE)!==false,'Bridge must resolve to public IPv4.');
     $url=$s['base'].'/v1/'.rawurlencode($c['kind']).'/'.rawurlencode($j['operation']);
@@ -99,9 +104,9 @@ function integration_webhook(array $c,string $ts,string $signature,string $raw):
     must((bool)$c['enabled'],'Connection disabled.');
     must(strlen($raw)<=65536&&preg_match('/^\d{10}$/D',$ts)===1&&abs(time()-(int)$ts)<=300,'Webhook outside freshness window.');
     $secret=integration_env($c,'WEBHOOK_SECRET');must(strlen($secret)>=32&&preg_match('/^[a-f0-9]{64}$/D',$signature)===1&&hash_equals(integration_signature($secret,$ts,$raw),$signature),'Invalid webhook signature.');
-    $p=json_decode($raw,true,64,JSON_THROW_ON_ERROR);must(is_array($p)&&!array_diff_key($p,array_flip(['event_id','event_type','provider_reference','request_id','status','amount','currency','customer_id','branch_id','group_id','starts_at','ends_at'])),'Invalid event fields.');
+    $p=json_decode($raw,true,64,JSON_THROW_ON_ERROR);must(is_array($p)&&!array_diff_key($p,array_flip(['event_id','event_type','provider_reference','request_id','status','amount','currency','customer_id','branch_id','group_id','starts_at','ends_at','vehicle_id','invoice_id','latitude','longitude','recorded_at','external_ref','violation_at','description','location','charged_at','kwh','cost'])),'Invalid event fields.');
     $event=integration_scalar('ref',$p['event_id']??null);must(strlen($event)<=128,'Event ID too long.');$type=$p['event_type']??'';
-    must(is_string($type)&&($type==='booking.request'&&$c['kind']==='booking'||$type===$c['kind'].'.status'),'Unsupported event type.');
+    must(is_string($type)&&($type==='booking.request'&&$c['kind']==='booking'||$type===$c['kind'].'.status'||isset(inbound_targets()[$type])&&inbound_targets()[$type][0]===$c['kind']),'Unsupported event type.');
     if(isset($p['request_id'])){must(is_string($p['request_id'])&&preg_match('/^[a-f0-9]{32}$/D',$p['request_id'])===1,'Invalid request ID.');must(one('SELECT id FROM integration_jobs WHERE tenant_id=? AND connection_id=? AND request_key=?',[$c['tenant_id'],$c['id'],$p['request_id']])!==null,'Unknown request.');}
     if(isset($p['provider_reference']))integration_scalar('ref',$p['provider_reference']);
     if(isset($p['status']))must(is_string($p['status'])&&in_array($p['status'],['accepted','completed','rejected','pending','failed','cancelled','settled'],true),'Invalid event status.');
@@ -118,7 +123,7 @@ function integration_webhook(array $c,string $ts,string $signature,string $raw):
     });
 }
 function integration_review(array $u,int $id,string $action,string $note): void {
-    integration_admin($u);must(in_array($action,['acknowledge','import_booking','reject'],true),'Invalid review action.');$note=trim($note);must($note!==''&&strlen($note)<=255,'Enter review note.');
+    integration_admin($u);must(in_array($action,['acknowledge','import_booking','apply','reject'],true),'Invalid review action.');$note=trim($note);must($note!==''&&strlen($note)<=255,'Enter review note.');
     tx(function()use($u,$id,$action,$note){
       $r=one('SELECT * FROM integration_inbox WHERE tenant_id=? AND id=? FOR UPDATE',[$u['tenant_id'],$id]);must($r&&$r['status']==='received','Event already reviewed.');
       if($action==='import_booking'){
@@ -127,6 +132,7 @@ function integration_review(array $u,int $id,string $action,string $note): void 
        business_validation($u,'booking_requests',$f);must($f['starts_at']>=date('Y-m-d H:i:s'),'Booking must be in future.');
        $b=insert_internal($u,'booking_requests',$f);event($u,'partner.booking_request',$b,['inbox_id'=>$id]);
       }
+      if($action==='apply')inbound_apply($u,$r['event_type'],json_decode($r['payload'],true,64,JSON_THROW_ON_ERROR));
       query('UPDATE integration_inbox SET status=?,review_note=?,reviewed_by=?,reviewed_at=? WHERE tenant_id=? AND id=?',[$action==='reject'?'rejected':'reviewed',$note,$u['id'],date('Y-m-d H:i:s'),$u['tenant_id'],$id]);audit($u,'integration_inbox',$id,$action);
     });
 }
@@ -136,6 +142,8 @@ function integration_routes_catalog(): array {
        'accounting'=>['invoices.post'=>['invoice_export','invoice_id'],'supplier_bills.post'=>['supplier_bill_export','supplier_bill_id']],
        'booking'=>['reservations.confirm'=>['reservation_status','reservation_id'],'reservations.cancel'=>['reservation_status','reservation_id'],'reservations.no_show'=>['reservation_status','reservation_id']],
        'document'=>[],
+       'messaging'=>['invoice.reminder'=>['send_invoice','invoice_id'],'invoices.post'=>['send_invoice','invoice_id'],'contract.expiry'=>['send_agreement','contract_id']],
+       'einvoice'=>['invoices.post'=>['submit','invoice_id']],
     ];
 }
 function integration_route_create(array $u,int $cid,string $event): int {
@@ -188,6 +196,9 @@ function integration_fetch(array $c,string $ts,string $sig,string $raw): array {
       'employee_id'=>['employees',['id','status']],
       'document_id'=>['documents',['id','status']]
     ];
-    $entity=$p['entity'];must(isset($catalog[$entity],$payload[$entity]),'Entity not authorized for this request.');
+    $entity=$p['entity'];
+    // A message about an invoice or agreement needs that record's customer contact.
+    if($entity==='customer_id'&&!isset($payload['customer_id']))foreach(['invoice_id'=>'invoices','contract_id'=>'contracts'] as $k=>$t)if(isset($payload[$k])){$o=one("SELECT customer_id FROM $t WHERE tenant_id=? AND id=?",[$c['tenant_id'],$payload[$k]]);if($o)$payload['customer_id']=(int)$o['customer_id'];}
+    must(isset($catalog[$entity],$payload[$entity]),'Entity not authorized for this request.');
     [$table,$fields]=$catalog[$entity];$r=one('SELECT '.implode(',',$fields).' FROM '.$table.' WHERE tenant_id=? AND id=?',[$c['tenant_id'],$payload[$entity]]);must($r!==null,'Record unavailable.');return ['request_id'=>$p['request_id'],'entity'=>$entity,'record'=>$r];
 }

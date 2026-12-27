@@ -50,7 +50,7 @@ function max_action(array $u,string $m,array $r,string $a): void {
         must($p['status']==='posted'&&$p['method']==='card'&&$r['posting_on']>=$p['received_on'],'Posted card receipt and valid debit date required.');
         $prev=cents(one("SELECT COALESCE(SUM(amount),0) n FROM chargebacks WHERE tenant_id=? AND payment_id=? AND status='posted'",[$t,$p['id']])['n']);$v=cents($r['amount']);$fee=cents($r['fee']);must($prev+$v<=cents($p['amount']),'Chargeback exceeds original receipt.');
         $legs=[['1100',$v,0],['1010',0,$v+$fee]];if($fee)$legs[]=['5400',$fee,0];
-        ledger_post($u,'chargeback-'.$id,$r['posting_on'],'Confirmed card dispute debit #'.$id,$legs);patch_internal($u,'invoices',(int)$i['id'],['status'=>'posted']);
+        ledger_post($u,'chargeback-'.$id,$r['posting_on'],'Confirmed card dispute debit #'.$id,$legs);patch_internal($u,'invoices',(int)$i['id'],['status'=>'posted']);lock_currency($u,$i);
     }
     if($m==='subscription_pauses'&&$a==='approve'){
         $c=row_for($u,'contracts',(int)$r['contract_id'],true);must($c['status']==='active'&&$c['kind']==='subscription'&&$c['next_bill_date']&&$r['starts_on']>=$c['next_bill_date']&&$r['ends_on']<=substr($c['ends_at'],0,10),'Active subscription and future unbilled complete cycles required.');

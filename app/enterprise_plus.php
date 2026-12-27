@@ -2,7 +2,7 @@
 declare(strict_types=1);
 // Transaction hooks used exclusively by the central domain engine.
 function plus_computed_fields(string $m): array {
-    return array_merge(max_computed($m), ['debit_notes'=>['new_invoice_id'],'proforma_invoices'=>['invoice_id'],'fuel_logs'=>['expense_id'],'supplier_quotes'=>['purchase_order_id'],'renewal_proposals'=>['amendment_id'],'overtime_records'=>['overtime_minutes','overtime_amount']][$m]??[]);
+    return array_merge(max_computed($m), ['vehicle_readiness'=>['work_order_id'],'workshop_enquiries'=>['work_order_id'],'contract_extras'=>['basis','amount'],'cash_sessions'=>['expected_cash','variance'],'reservations'=>['rental_charge','km_rate','deposit_amount','tax_rate','tax_amount','total_amount'],'debit_notes'=>['new_invoice_id'],'proforma_invoices'=>['invoice_id'],'fuel_logs'=>['expense_id'],'supplier_quotes'=>['purchase_order_id'],'renewal_proposals'=>['amendment_id'],'overtime_records'=>['overtime_minutes','overtime_amount']][$m]??[]);
 }
 function plus_prepare(array $u,string $m,array $r,array &$f): void {
     max_prepare($u,$m,$r,$f);
@@ -73,7 +73,7 @@ function plus_action(array $u,string $m,array $r,string $a): void {
     if($m==='debit_notes'&&$a==='post'){
        $i=row_for($u,'invoices',(int)$r['invoice_id'],true);must(in_array($i['status'],['posted','paid','credited','written_off'],true),'Posted original invoice required.');
        $customer=row_for($u,'customers',(int)$i['customer_id']);$n=insert_internal($u,'invoices',['customer_id'=>$i['customer_id'],'contract_id'=>$i['contract_id'],'branch_id'=>$i['branch_id'],'description'=>'Debit note #'.$id.': '.$r['reason'],'subtotal'=>$r['net_amount'],'tax_percent'=>$i['tax_percent'],'issued_on'=>$r['issued_on'],'due_on'=>date('Y-m-d',strtotime($r['issued_on'].' +'.(int)$customer['payment_days'].' days')),'source_key'=>'debit-note-'.$id]);
-       $new=row_for($u,'invoices',$n,true);$target='posted';enterprise_action($u,'invoices',$new,'post',$target);patch_internal($u,'invoices',$n,['status'=>'posted']);patch_internal($u,$m,$id,['new_invoice_id'=>$n]);event($u,'invoices.post',$n);
+       $new=row_for($u,'invoices',$n,true);$target='posted';enterprise_action($u,'invoices',$new,'post',$target);patch_internal($u,'invoices',$n,['status'=>'posted']);lock_currency($u,$new);patch_internal($u,$m,$id,['new_invoice_id'=>$n]);event($u,'invoices.post',$n);
     }
     if($m==='proforma_invoices'&&$a==='accept'){
        must($r['valid_until']>=date('Y-m-d'),'Pro forma expired.');$c=row_for($u,'customers',(int)$r['customer_id'],true);$day=date('Y-m-d');

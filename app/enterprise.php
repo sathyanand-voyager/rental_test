@@ -168,9 +168,15 @@ function enterprise_action(array $u,string $m,array $r,string $a,string &$target
         $c=row_for($u,'contracts',(int)$r['contract_id'],true);must($c['status']==='active'&&(int)$r['replacement_vehicle_id']!==(int)$c['vehicle_id'],'Agreement must be active and use different vehicle.');
         $old=row_for($u,'vehicles',(int)$c['vehicle_id'],true);
         $new=vehicle_available($u,array_merge($c,['vehicle_id'=>$r['replacement_vehicle_id'],'starts_at'=>date('Y-m-d H:i:s')]),'contracts',(int)$c['id']);
-        must($new['status']==='available'&&$new['branch_id']===$c['branch_id']&&$new['group_id']===$old['group_id'],'Replacement must be available, same branch and group.');
+        must($new['status']==='available'&&$new['branch_id']===$c['branch_id']&&($new['group_id']===$old['group_id']||($r['upgrade_fee']??null)!==null),'Replacement must be available in the same branch. For another group, enter the upgrade fee (0 if free).');
+        if($new['group_id']!==$old['group_id']&&cents($r['upgrade_fee'])>0){eligible($u,(int)$c['customer_id'],cents($r['upgrade_fee']));patch_internal($u,'contracts',(int)$c['id'],['extra_charges'=>money(cents($c['extra_charges']??'0')+cents($r['upgrade_fee']))]);}
         must((int)$r['old_odometer']>=(int)$c['out_odometer']&&(int)$r['new_odometer']>=(int)$new['odometer'],'Invalid replacement odometers.');
-        patch_internal($u,'vehicles',(int)$old['id'],['odometer'=>$r['old_odometer'],'status'=>'maintenance']);
+        vehicle_ready_gate($u,(int)$new['id']);
+        patch_internal($u,'vehicles',(int)$old['id'],['odometer'=>$r['old_odometer'],'status'=>'available']);
+        // The swapped-out car stays blocked until its repair job is closed and its readiness check passes.
+        $job=insert_internal($u,'work_orders',['vehicle_id'=>$old['id'],'kind'=>'repair','description'=>'Exchanged out of agreement #'.$c['id'].': '.$r['reason'],'estimated_cost'=>'0.000','scheduled_on'=>date('Y-m-d')]);
+        insert_internal($u,'vehicle_readiness',['vehicle_id'=>$old['id'],'contract_id'=>$c['id'],'cleaned'=>'no','fuel_ok'=>'no','safety_ok'=>'no','work_order_id'=>$job]);
+        if($c['reservation_id'])patch_internal($u,'reservations',(int)$c['reservation_id'],['vehicle_id'=>$new['id']]);
         patch_internal($u,'vehicles',(int)$new['id'],['odometer'=>$r['new_odometer'],'status'=>'on_rent']);
         patch_internal($u,'contracts',(int)$c['id'],['vehicle_id'=>$new['id'],'out_odometer'=>$r['new_odometer'],'replacement_km'=>(int)($c['replacement_km']??0)+(int)$r['old_odometer']-(int)$c['out_odometer']]);
     }
@@ -184,5 +190,6 @@ function enterprise_action(array $u,string $m,array $r,string $a,string &$target
         row_for($u,'branches',(int)$r['branch_id'],true);must(!one("SELECT id FROM cash_sessions WHERE tenant_id=? AND branch_id=? AND status='open'",[$u['tenant_id'],$r['branch_id']]),'Cash session already open.');$target='open';
     }
     if($m==='cash_sessions'&&$a==='close')must($r['closing_count']!==null&&$r['closed_on']!==null,'Enter actual cash count and close date.');
+    if($m==='cash_sessions'&&$a==='close')close_cash($u,$r);
     if($m==='employees'&&$a==='deactivate')$target='inactive';
 }

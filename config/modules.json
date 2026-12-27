@@ -25,6 +25,12 @@
         "type": "text",
         "label": "Phone",
         "required": false
+      },
+      "tax_percent": {
+        "type": "decimal",
+        "label": "Tax % for this branch or country (blank = company rate)",
+        "required": false,
+        "list": false
       }
     },
     "states": [
@@ -35,7 +41,7 @@
     "transitions": {}
   },
   "customers": {
-    "label": "Customers & corporate accounts",
+    "label": "Customers",
     "group": "Customer & sales",
     "roles": [
       "sales",
@@ -43,25 +49,97 @@
       "credit"
     ],
     "fields": {
+      "code": {
+        "type": "text",
+        "label": "Code",
+        "required": false,
+        "list": false
+      },
+      "title": {
+        "type": "enum(Mr,Mrs,Ms,Dr,Prof)",
+        "label": "Title",
+        "required": false,
+        "list": false
+      },
+      "first_name": {
+        "type": "text",
+        "label": "First Name",
+        "required": false,
+        "list": false
+      },
+      "middle_name": {
+        "type": "text",
+        "label": "Middle Name",
+        "required": false,
+        "list": false
+      },
+      "last_name": {
+        "type": "text",
+        "label": "Last Name",
+        "required": false,
+        "list": false
+      },
       "name": {
         "type": "text",
-        "label": "Name",
+        "label": "Display Name",
         "required": true
+      },
+      "date_of_birth": {
+        "type": "date",
+        "label": "Date of Birth",
+        "required": false,
+        "list": false
+      },
+      "gender": {
+        "type": "enum(Male,Female,Other)",
+        "label": "Gender",
+        "required": false,
+        "list": false
       },
       "kind": {
         "type": "enum(individual,corporate)",
-        "label": "Kind",
+        "label": "Customer Type",
         "required": true
-      },
-      "email": {
-        "type": "text",
-        "label": "Email",
-        "required": false
       },
       "phone": {
         "type": "text",
-        "label": "Phone",
+        "label": "Primary Phone",
         "required": false
+      },
+      "alternate_phone": {
+        "type": "text",
+        "label": "Alternate Phone",
+        "required": false,
+        "list": false
+      },
+      "email": {
+        "type": "text",
+        "label": "Primary Email",
+        "required": false
+      },
+      "alternate_email": {
+        "type": "text",
+        "label": "Alternate Email",
+        "required": false,
+        "list": false
+      },
+      "legal_name": {
+        "type": "text",
+        "label": "Company Legal Name",
+        "required": false,
+        "list": false
+      },
+      "trade_name": {
+        "type": "text",
+        "label": "Company Trade Name",
+        "required": false,
+        "list": false
+      },
+      "company_display_name": {
+        "type": "text",
+        "label": "Company Display Name",
+        "required": false,
+        "list": false
       },
       "document_ref": {
         "type": "text",
@@ -92,6 +170,30 @@
         "label": "Portal enabled",
         "type": "enum(no,yes)",
         "required": false
+      },
+      "social_links": {
+        "type": "long",
+        "label": "Social Links",
+        "required": false,
+        "list": false
+      },
+      "currency_code": {
+        "type": "text",
+        "label": "Print currency code (blank = company currency)",
+        "required": false,
+        "list": false
+      },
+      "rate_discount": {
+        "type": "decimal",
+        "label": "Corporate rate discount %",
+        "required": false,
+        "list": false
+      },
+      "parent_customer_id": {
+        "type": "ref(customers)",
+        "label": "Billed under (parent company)",
+        "required": false,
+        "list": false
       }
     },
     "states": [
@@ -116,6 +218,12 @@
       "operations"
     ],
     "fields": {
+      "code": {
+        "type": "text",
+        "label": "Code",
+        "required": false,
+        "list": false
+      },
       "name": {
         "type": "text",
         "label": "Name",
@@ -123,7 +231,7 @@
       },
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": false
       },
       "licence_no": {
@@ -168,7 +276,7 @@
     "fields": {
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": false
       },
       "name": {
@@ -199,6 +307,27 @@
       "notes": {
         "type": "long",
         "label": "Notes",
+        "required": false
+      },
+      "group_id": {
+        "type": "ref(vehicle_groups)",
+        "label": "Vehicle wanted",
+        "required": false
+      },
+      "service_type": {
+        "type": "enum(Daily rental,Long-term lease,Subscription,Chauffeur)",
+        "label": "Service",
+        "required": false,
+        "list": "Service type"
+      },
+      "pickup_date": {
+        "type": "date",
+        "label": "Pickup date",
+        "required": false
+      },
+      "pickup_branch_id": {
+        "type": "ref(branches)",
+        "label": "Pickup branch",
         "required": false
       }
     },
@@ -288,30 +417,61 @@
     "transitions": {}
   },
   "vehicles": {
-    "label": "Vehicle register",
+    "label": "Vehicle",
     "group": "Fleet",
     "roles": [
       "operations"
     ],
     "fields": {
-      "branch_id": {
-        "type": "ref(branches)",
-        "label": "Branch Id",
+      "plate": {
+        "type": "text",
+        "label": "Registration Number",
         "required": true
       },
-      "group_id": {
-        "type": "ref(vehicle_groups)",
-        "label": "Group Id",
-        "required": true
+      "vehicle_name": {
+        "type": "text",
+        "label": "Vehicle Name",
+        "required": false,
+        "list": false
+      },
+      "engine_no": {
+        "type": "text",
+        "label": "Engine Number",
+        "required": false
       },
       "vin": {
         "type": "text",
-        "label": "Vin",
+        "label": "Chassis Number",
         "required": true
       },
-      "plate": {
+      "model_year": {
+        "type": "int",
+        "label": "Manufacturing Year",
+        "required": true
+      },
+      "capacity": {
+        "type": "int",
+        "label": "Vehicle Capacity",
+        "required": false
+      },
+      "branch_id": {
+        "type": "ref(branches)",
+        "label": "Branch",
+        "required": true
+      },
+      "location": {
         "type": "text",
-        "label": "Plate",
+        "label": "Location",
+        "required": false
+      },
+      "geo_city": {
+        "type": "text",
+        "label": "Geographic City",
+        "required": false
+      },
+      "group_id": {
+        "type": "ref(vehicle_groups)",
+        "label": "Group",
         "required": true
       },
       "make": {
@@ -322,11 +482,6 @@
       "model": {
         "type": "text",
         "label": "Model",
-        "required": true
-      },
-      "model_year": {
-        "type": "int",
-        "label": "Model Year",
         "required": true
       },
       "odometer": {
@@ -363,6 +518,22 @@
         "type": "int",
         "label": "Service Due Km",
         "required": false
+      },
+      "fuel_type": {
+        "type": "enum(Petrol,Diesel,Hybrid,Electric)",
+        "label": "Fuel type",
+        "required": false
+      },
+      "battery_kwh": {
+        "type": "int",
+        "label": "Battery kWh (electric/hybrid)",
+        "required": false
+      },
+      "vehicle_attributes": {
+        "type": "long",
+        "label": "Attributes",
+        "required": false,
+        "list": false
       }
     },
     "states": [
@@ -389,17 +560,17 @@
     "fields": {
       "group_id": {
         "type": "ref(vehicle_groups)",
-        "label": "Group Id",
+        "label": "Group",
         "required": true
       },
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": false
       },
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": false
       },
       "name": {
@@ -451,6 +622,17 @@
         "type": "int",
         "label": "Priority",
         "required": true
+      },
+      "vehicle_id": {
+        "type": "ref(vehicles)",
+        "label": "Vehicle (leave empty for whole group)",
+        "required": false
+      },
+      "travel_type": {
+        "type": "enum(Within City,Inter-City,Inter-Country)",
+        "label": "Travel type (leave empty for all)",
+        "required": false,
+        "list": "Travel type"
       }
     },
     "states": [
@@ -470,17 +652,17 @@
     "fields": {
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": true
       },
       "group_id": {
         "type": "ref(vehicle_groups)",
-        "label": "Group Id",
+        "label": "Group",
         "required": true
       },
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": true
       },
       "starts_at": {
@@ -530,52 +712,175 @@
     }
   },
   "reservations": {
-    "label": "Reservations & availability",
+    "label": "Rental Bookings",
     "group": "Rental",
     "roles": [
       "operations",
       "sales"
     ],
     "fields": {
+      "transaction_date": {
+        "type": "date",
+        "label": "Transaction Date",
+        "required": false,
+        "list": false,
+        "section": "Rental Details"
+      },
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
-        "required": true
+        "label": "Customer",
+        "required": true,
+        "section": "Rental Details"
       },
       "vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Vehicle Id",
-        "required": true
+        "label": "Vehicle",
+        "required": true,
+        "section": "Rental Details"
       },
-      "branch_id": {
-        "type": "ref(branches)",
-        "label": "Branch Id",
-        "required": true
+      "rental_type": {
+        "type": "enum(Self Drive,With Driver,Equipment with Operator)",
+        "label": "Rental Type",
+        "required": false,
+        "list": "Rental type",
+        "section": "Rental Details"
       },
-      "quote_id": {
-        "type": "ref(quotes)",
-        "label": "Quote Id",
-        "required": false
+      "duration_type": {
+        "type": "enum(Hourly,Daily,Weekly,Monthly,Yearly)",
+        "label": "Duration Type",
+        "required": false,
+        "list": "Duration type",
+        "section": "Rental Details"
+      },
+      "rate_type": {
+        "type": "enum(Fixed,Per Hour,Per KM,Per Day,Per Month)",
+        "label": "Rate Type",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "travel_type": {
+        "type": "enum(Within City,Inter-City,Inter-Country)",
+        "label": "Travel Type",
+        "required": false,
+        "list": "Travel type",
+        "section": "Rental Details"
       },
       "starts_at": {
         "type": "datetime",
-        "label": "Starts At",
-        "required": true
+        "label": "Pickup Date & Time",
+        "required": true,
+        "section": "Rental Details"
       },
       "ends_at": {
         "type": "datetime",
-        "label": "Ends At",
-        "required": true
+        "label": "Return Date & Time",
+        "required": true,
+        "section": "Rental Details"
+      },
+      "rental_charge": {
+        "type": "decimal",
+        "label": "Rental Charge (from pricing)",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "deposit_amount": {
+        "type": "decimal",
+        "label": "Security Deposit (from pricing)",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "distance_km": {
+        "type": "int",
+        "label": "Distance KM (per-KM rates)",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "tax_rate": {
+        "type": "decimal",
+        "label": "Tax Rate %",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "tax_amount": {
+        "type": "decimal",
+        "label": "Tax Amount",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "total_amount": {
+        "type": "decimal",
+        "label": "Total Including Tax",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "advance_amount": {
+        "type": "decimal",
+        "label": "Advance Payment",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "branch_id": {
+        "type": "ref(branches)",
+        "label": "Branch",
+        "required": true,
+        "section": "Rental Details"
+      },
+      "quote_id": {
+        "type": "ref(quotes)",
+        "label": "Quote",
+        "required": false,
+        "section": "Rental Details"
       },
       "channel": {
         "type": "enum(direct,web,agent,corporate)",
         "label": "Channel",
-        "required": true
+        "required": true,
+        "list": "Booking channel",
+        "section": "Rental Details"
+      },
+      "km_rate": {
+        "type": "decimal",
+        "label": "Rate per KM (from pricing)",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "drop_branch_id": {
+        "type": "ref(branches)",
+        "label": "Return to another branch",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "broker_id": {
+        "type": "ref(brokers)",
+        "label": "Broker / agent",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "promo_code": {
+        "type": "text",
+        "label": "Promo code",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "voucher_no": {
+        "type": "text",
+        "label": "Agent / tour voucher number",
+        "required": false,
+        "section": "Rental Details"
+      },
+      "extra_attributes": {
+        "type": "long",
+        "label": "Additional Attributes",
+        "required": false,
+        "list": false,
+        "pairs": true,
+        "section": "Additional Attributes"
       },
       "notes": {
         "type": "long",
-        "label": "Notes",
-        "required": false
+        "label": "Transaction Notes",
+        "required": false,
+        "section": "Notes"
       }
     },
     "states": [
@@ -611,22 +916,22 @@
     "fields": {
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": true
       },
       "vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Vehicle Id",
+        "label": "Vehicle",
         "required": true
       },
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": true
       },
       "reservation_id": {
         "type": "ref(reservations)",
-        "label": "Reservation Id",
+        "label": "Reservation",
         "required": false
       },
       "kind": {
@@ -735,9 +1040,21 @@
       "operations"
     ],
     "fields": {
+      "txn_date": {
+        "type": "date",
+        "label": "Transaction Date",
+        "required": false,
+        "list": false
+      },
+      "txn_time": {
+        "type": "text",
+        "label": "Transaction Time",
+        "required": false,
+        "list": false
+      },
       "contract_id": {
         "type": "ref(contracts)",
-        "label": "Contract Id",
+        "label": "Contract",
         "required": true
       },
       "direction": {
@@ -747,18 +1064,97 @@
       },
       "odometer": {
         "type": "int",
-        "label": "Odometer",
+        "label": "Odometer (out at handover, in at return)",
         "required": true
       },
       "fuel_percent": {
         "type": "int",
-        "label": "Fuel Percent",
+        "label": "Fuel level",
         "required": true
+      },
+      "licence_no": {
+        "type": "text",
+        "label": "Driver licence number",
+        "required": false
+      },
+      "chk_exterior": {
+        "type": "enum(ok,damaged,missing)",
+        "label": "Exterior",
+        "required": false
+      },
+      "chk_interior": {
+        "type": "enum(ok,damaged,missing)",
+        "label": "Interior",
+        "required": false
+      },
+      "chk_tyres": {
+        "type": "enum(ok,damaged,missing)",
+        "label": "Tyres",
+        "required": false
+      },
+      "chk_lights": {
+        "type": "enum(ok,damaged,missing)",
+        "label": "Lights",
+        "required": false
+      },
+      "chk_documents": {
+        "type": "enum(ok,damaged,missing)",
+        "label": "Documents",
+        "required": false
+      },
+      "chk_spare_tyre": {
+        "type": "enum(ok,damaged,missing)",
+        "label": "Spare tyre",
+        "required": false
+      },
+      "chk_tools": {
+        "type": "enum(ok,damaged,missing)",
+        "label": "Tools",
+        "required": false
+      },
+      "chk_accessories": {
+        "type": "enum(ok,damaged,missing)",
+        "label": "Accessories",
+        "required": false
       },
       "condition_notes": {
         "type": "long",
-        "label": "Condition Notes",
+        "label": "Vehicle condition notes",
         "required": true
+      },
+      "extra_km_charge": {
+        "type": "decimal",
+        "label": "Extra distance charge",
+        "required": false,
+        "list": false
+      },
+      "late_charge": {
+        "type": "decimal",
+        "label": "Late return charge",
+        "required": false,
+        "list": false
+      },
+      "fuel_charge": {
+        "type": "decimal",
+        "label": "Fuel charge",
+        "required": false,
+        "list": false
+      },
+      "damage_charge": {
+        "type": "decimal",
+        "label": "Damage charge",
+        "required": false
+      },
+      "other_charge": {
+        "type": "decimal",
+        "label": "Other charges",
+        "required": false
+      },
+      "damage_details": {
+        "type": "long",
+        "label": "Damage details (required if damage charge entered)",
+        "required": false,
+        "list": false
       },
       "photo_reference": {
         "type": "text",
@@ -768,6 +1164,16 @@
       "signed_reference": {
         "type": "text",
         "label": "Signed Reference",
+        "required": false
+      },
+      "keys_count": {
+        "type": "int",
+        "label": "Keys handed over / returned",
+        "required": false
+      },
+      "damage_zones": {
+        "type": "text",
+        "label": "Damage marked on car",
         "required": false
       }
     },
@@ -791,17 +1197,17 @@
     "fields": {
       "vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Vehicle Id",
+        "label": "Vehicle",
         "required": true
       },
       "from_branch_id": {
         "type": "ref(branches)",
-        "label": "From Branch Id",
+        "label": "From Branch",
         "required": true
       },
       "to_branch_id": {
         "type": "ref(branches)",
-        "label": "To Branch Id",
+        "label": "To Branch",
         "required": true
       },
       "requested_on": {
@@ -818,6 +1224,18 @@
         "type": "long",
         "label": "Notes",
         "required": false
+      },
+      "transporter": {
+        "type": "text",
+        "label": "Transporter",
+        "required": false,
+        "list": false
+      },
+      "transport_cost": {
+        "type": "decimal",
+        "label": "Transport cost",
+        "required": false,
+        "list": false
       }
     },
     "states": [
@@ -849,12 +1267,12 @@
     "fields": {
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": true
       },
       "contract_id": {
         "type": "ref(contracts)",
-        "label": "Contract Id",
+        "label": "Contract",
         "required": true
       },
       "amount": {
@@ -863,7 +1281,7 @@
         "required": true
       },
       "method": {
-        "type": "enum(cash,bank,card,other)",
+        "type": "enum(cash,bank,card,online,other)",
         "label": "Method",
         "required": true
       },
@@ -876,6 +1294,30 @@
         "type": "date",
         "label": "Received On",
         "required": true
+      },
+      "settlement_date": {
+        "type": "date",
+        "label": "Settlement Date",
+        "required": false,
+        "list": false
+      },
+      "settlement_mode": {
+        "type": "enum(cash,bank,card,online)",
+        "label": "Payment mode",
+        "required": false,
+        "list": false
+      },
+      "settlement_reference": {
+        "type": "text",
+        "label": "Reference",
+        "required": false,
+        "list": false
+      },
+      "settlement_notes": {
+        "type": "long",
+        "label": "Transaction notes",
+        "required": false,
+        "list": false
       }
     },
     "states": [
@@ -903,17 +1345,17 @@
     "fields": {
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": true
       },
       "contract_id": {
         "type": "ref(contracts)",
-        "label": "Contract Id",
+        "label": "Contract",
         "required": false
       },
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": true
       },
       "description": {
@@ -974,12 +1416,12 @@
     "fields": {
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": true
       },
       "invoice_id": {
         "type": "ref(invoices)",
-        "label": "Invoice Id",
+        "label": "Invoice",
         "required": true
       },
       "amount": {
@@ -988,7 +1430,7 @@
         "required": true
       },
       "method": {
-        "type": "enum(cash,bank,card,other)",
+        "type": "enum(cash,bank,card,online,other)",
         "label": "Method",
         "required": true
       },
@@ -1001,6 +1443,18 @@
         "type": "date",
         "label": "Received On",
         "required": true
+      },
+      "currency_code": {
+        "type": "text",
+        "label": "Received currency (if not company currency)",
+        "required": false,
+        "list": false
+      },
+      "currency_amount": {
+        "type": "decimal",
+        "label": "Amount in that currency",
+        "required": false,
+        "list": false
       }
     },
     "states": [
@@ -1023,7 +1477,7 @@
     "fields": {
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": true
       },
       "requested_limit": {
@@ -1081,12 +1535,12 @@
     "fields": {
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": true
       },
       "invoice_id": {
         "type": "ref(invoices)",
-        "label": "Invoice Id",
+        "label": "Invoice",
         "required": true
       },
       "owner": {
@@ -1148,7 +1602,7 @@
     "fields": {
       "invoice_id": {
         "type": "ref(invoices)",
-        "label": "Invoice Id",
+        "label": "Invoice",
         "required": true
       },
       "reason": {
@@ -1262,8 +1716,14 @@
       },
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": true
+      },
+      "barcode": {
+        "type": "text",
+        "label": "Barcode",
+        "required": false,
+        "list": false
       }
     },
     "states": [
@@ -1284,17 +1744,17 @@
     "fields": {
       "vendor_id": {
         "type": "ref(vendors)",
-        "label": "Vendor Id",
+        "label": "Vendor",
         "required": true
       },
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": true
       },
       "part_id": {
         "type": "ref(parts)",
-        "label": "Part Id",
+        "label": "Part",
         "required": false
       },
       "description": {
@@ -1351,7 +1811,7 @@
     "fields": {
       "part_id": {
         "type": "ref(parts)",
-        "label": "Part Id",
+        "label": "Part",
         "required": true
       },
       "move_kind": {
@@ -1371,7 +1831,7 @@
       },
       "job_id": {
         "type": "ref(work_orders)",
-        "label": "Job Id",
+        "label": "Job",
         "required": false
       },
       "move_date": {
@@ -1400,12 +1860,12 @@
     "fields": {
       "vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Vehicle Id",
+        "label": "Vehicle",
         "required": true
       },
       "vendor_id": {
         "type": "ref(vendors)",
-        "label": "Vendor Id",
+        "label": "Vendor",
         "required": false
       },
       "kind": {
@@ -1488,12 +1948,12 @@
     "fields": {
       "vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Vehicle Id",
+        "label": "Vehicle",
         "required": true
       },
       "vendor_id": {
         "type": "ref(vendors)",
-        "label": "Vendor Id",
+        "label": "Vendor",
         "required": true
       },
       "policy_no": {
@@ -1544,12 +2004,12 @@
     "fields": {
       "vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Vehicle Id",
+        "label": "Vehicle",
         "required": true
       },
       "contract_id": {
         "type": "ref(contracts)",
-        "label": "Contract Id",
+        "label": "Contract",
         "required": false
       },
       "kind": {
@@ -1603,12 +2063,12 @@
     "fields": {
       "incident_id": {
         "type": "ref(incidents)",
-        "label": "Incident Id",
+        "label": "Incident",
         "required": true
       },
       "policy_id": {
         "type": "ref(insurance)",
-        "label": "Policy Id",
+        "label": "Policy",
         "required": true
       },
       "claim_ref": {
@@ -1665,17 +2125,17 @@
     "fields": {
       "vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Vehicle Id",
+        "label": "Vehicle",
         "required": true
       },
       "contract_id": {
         "type": "ref(contracts)",
-        "label": "Contract Id",
+        "label": "Contract",
         "required": false
       },
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": false
       },
       "external_ref": {
@@ -1728,22 +2188,22 @@
     "fields": {
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": true
       },
       "driver_id": {
         "type": "ref(drivers)",
-        "label": "Driver Id",
+        "label": "Driver",
         "required": true
       },
       "vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Vehicle Id",
+        "label": "Vehicle",
         "required": true
       },
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": true
       },
       "pickup": {
@@ -1860,7 +2320,7 @@
     "fields": {
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": true
       },
       "subject": {
@@ -1976,7 +2436,7 @@
       },
       "payment_id": {
         "type": "ref(payments)",
-        "label": "Payment Id",
+        "label": "Payment",
         "required": false
       },
       "notes": {
@@ -2005,23 +2465,24 @@
     "fields": {
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": true
       },
       "vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Vehicle Id",
+        "label": "Vehicle",
         "required": false
       },
       "vendor_id": {
         "type": "ref(vendors)",
-        "label": "Vendor Id",
+        "label": "Vendor",
         "required": false
       },
       "category": {
         "type": "enum(fuel,repair,insurance,registration,other)",
         "label": "Category",
-        "required": true
+        "required": true,
+        "list": "Expense category"
       },
       "amount": {
         "type": "decimal",
@@ -2059,12 +2520,12 @@
     "fields": {
       "driver_id": {
         "type": "ref(drivers)",
-        "label": "Driver Id",
+        "label": "Driver",
         "required": true
       },
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": true
       },
       "starts_at": {
@@ -2104,7 +2565,7 @@
     "fields": {
       "vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Vehicle Id",
+        "label": "Vehicle",
         "required": true
       },
       "buyer": {
@@ -2131,6 +2592,18 @@
         "type": "long",
         "label": "Notes",
         "required": false
+      },
+      "sale_method": {
+        "type": "enum(Direct sale,Auction,Trade-in)",
+        "label": "Sale method",
+        "required": false,
+        "list": false
+      },
+      "auction_date": {
+        "type": "date",
+        "label": "Auction date",
+        "required": false,
+        "list": false
       }
     },
     "states": [
@@ -2158,7 +2631,7 @@
     "fields": {
       "contract_id": {
         "type": "ref(contracts)",
-        "label": "Contract Id",
+        "label": "Contract",
         "required": true
       },
       "new_end": {
@@ -2267,12 +2740,12 @@
     "fields": {
       "debit_account_id": {
         "type": "ref(ledger_accounts)",
-        "label": "Debit Account Id",
+        "label": "Debit Account",
         "required": true
       },
       "credit_account_id": {
         "type": "ref(ledger_accounts)",
-        "label": "Credit Account Id",
+        "label": "Credit Account",
         "required": true
       },
       "amount": {
@@ -2323,17 +2796,17 @@
     "fields": {
       "vendor_id": {
         "type": "ref(vendors)",
-        "label": "Vendor Id",
+        "label": "Vendor",
         "required": true
       },
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": true
       },
       "purchase_order_id": {
         "type": "ref(purchase_orders)",
-        "label": "Purchase Order Id",
+        "label": "Purchase Order",
         "required": false
       },
       "supplier_reference": {
@@ -2392,7 +2865,7 @@
     "fields": {
       "supplier_bill_id": {
         "type": "ref(supplier_bills)",
-        "label": "Supplier Bill Id",
+        "label": "Supplier Bill",
         "required": true
       },
       "amount": {
@@ -2436,7 +2909,7 @@
     "fields": {
       "invoice_id": {
         "type": "ref(invoices)",
-        "label": "Invoice Id",
+        "label": "Invoice",
         "required": true
       },
       "amount": {
@@ -2487,12 +2960,12 @@
     "fields": {
       "deposit_id": {
         "type": "ref(deposits)",
-        "label": "Deposit Id",
+        "label": "Deposit",
         "required": true
       },
       "invoice_id": {
         "type": "ref(invoices)",
-        "label": "Invoice Id",
+        "label": "Invoice",
         "required": true
       },
       "amount": {
@@ -2526,12 +2999,12 @@
     "fields": {
       "contract_id": {
         "type": "ref(contracts)",
-        "label": "Contract Id",
+        "label": "Contract",
         "required": true
       },
       "driver_id": {
         "type": "ref(drivers)",
-        "label": "Driver Id",
+        "label": "Driver",
         "required": true
       },
       "fee": {
@@ -2573,12 +3046,12 @@
     "fields": {
       "contract_id": {
         "type": "ref(contracts)",
-        "label": "Contract Id",
+        "label": "Contract",
         "required": true
       },
       "return_branch_id": {
         "type": "ref(branches)",
-        "label": "Return Branch Id",
+        "label": "Return Branch",
         "required": true
       },
       "fee": {
@@ -2624,12 +3097,12 @@
     "fields": {
       "contract_id": {
         "type": "ref(contracts)",
-        "label": "Contract Id",
+        "label": "Contract",
         "required": true
       },
       "replacement_vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Replacement Vehicle Id",
+        "label": "Replacement Vehicle",
         "required": true
       },
       "old_odometer": {
@@ -2656,6 +3129,11 @@
         "type": "long",
         "label": "Reason",
         "required": true
+      },
+      "upgrade_fee": {
+        "type": "decimal",
+        "label": "Group upgrade fee (0 = free upgrade)",
+        "required": false
       }
     },
     "states": [
@@ -2690,7 +3168,7 @@
     "fields": {
       "vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Vehicle Id",
+        "label": "Vehicle",
         "required": true
       },
       "name": {
@@ -2728,9 +3206,6 @@
     "transitions": {
       "activate": [
         "draft"
-      ],
-      "retire": [
-        "active"
       ]
     }
   },
@@ -2743,7 +3218,7 @@
     "fields": {
       "asset_id": {
         "type": "ref(fixed_assets)",
-        "label": "Asset Id",
+        "label": "Asset",
         "required": true
       },
       "period_on": {
@@ -2772,7 +3247,7 @@
     "fields": {
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": true
       },
       "opening_balance": {
@@ -2793,6 +3268,16 @@
       "closed_on": {
         "type": "date",
         "label": "Closed On",
+        "required": false
+      },
+      "expected_cash": {
+        "type": "decimal",
+        "label": "Expected cash",
+        "required": false
+      },
+      "variance": {
+        "type": "text",
+        "label": "Variance (over + / short -)",
         "required": false
       }
     },
@@ -2820,7 +3305,7 @@
     "fields": {
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": true
       },
       "name": {
@@ -2869,7 +3354,7 @@
     "fields": {
       "employee_id": {
         "type": "ref(employees)",
-        "label": "Employee Id",
+        "label": "Employee",
         "required": true
       },
       "starts_at": {
@@ -2909,17 +3394,17 @@
     "fields": {
       "customer_id": {
         "type": "ref(customers)",
-        "label": "Customer Id",
+        "label": "Customer",
         "required": true
       },
       "group_id": {
         "type": "ref(vehicle_groups)",
-        "label": "Group Id",
+        "label": "Group",
         "required": true
       },
       "branch_id": {
         "type": "ref(branches)",
-        "label": "Branch Id",
+        "label": "Branch",
         "required": true
       },
       "starts_at": {
@@ -2939,7 +3424,7 @@
       },
       "vehicle_id": {
         "type": "ref(vehicles)",
-        "label": "Vehicle Id",
+        "label": "Vehicle",
         "required": false
       }
     },
@@ -4331,7 +4816,8 @@
       "category": {
         "type": "enum(fuel,repair,insurance,registration,other)",
         "label": "Operating category",
-        "required": true
+        "required": true,
+        "list": "Expense category"
       },
       "starts_on": {
         "type": "date",
@@ -4907,5 +5393,1861 @@
         "sent"
       ]
     }
+  },
+  "workshop_enquiries": {
+    "label": "Workshop enquiry",
+    "group": "Workshop",
+    "roles": [
+      "workshop"
+    ],
+    "fields": {
+      "enquiry_date": {
+        "type": "date",
+        "label": "Enquiry Date",
+        "required": true
+      },
+      "customer_id": {
+        "type": "ref(customers)",
+        "label": "Customer",
+        "required": true
+      },
+      "vehicle_id": {
+        "type": "ref(vehicles)",
+        "label": "Vehicle",
+        "required": true
+      },
+      "source": {
+        "type": "text",
+        "label": "Enquiry Source",
+        "required": false
+      },
+      "service_type": {
+        "type": "enum(General,Periodic,Repair,Maintenance,Breakdown,Body Work,Painting)",
+        "label": "Service Type",
+        "required": true,
+        "list": "Workshop service type"
+      },
+      "appointment_at": {
+        "type": "datetime",
+        "label": "Appointment",
+        "required": false
+      },
+      "complaint": {
+        "type": "long",
+        "label": "Complaint / Request",
+        "required": true
+      },
+      "pickup_required": {
+        "type": "enum(no,yes)",
+        "label": "Pickup Required",
+        "required": false
+      },
+      "pickup_address": {
+        "type": "long",
+        "label": "Pickup Address",
+        "required": false
+      },
+      "work_order_id": {
+        "type": "ref(work_orders)",
+        "label": "Job card",
+        "required": false
+      }
+    },
+    "states": [
+      "open",
+      "converted",
+      "cancelled"
+    ],
+    "initial": "open",
+    "transitions": {
+      "convert": [
+        "open"
+      ],
+      "cancel": [
+        "open"
+      ]
+    }
+  },
+  "service_reminders": {
+    "label": "Service reminders",
+    "group": "Workshop",
+    "roles": [
+      "workshop"
+    ],
+    "fields": {
+      "customer_id": {
+        "type": "ref(customers)",
+        "label": "Customer",
+        "required": true
+      },
+      "vehicle_id": {
+        "type": "ref(vehicles)",
+        "label": "Vehicle",
+        "required": true
+      },
+      "reminder_type": {
+        "type": "enum(Periodic service,Insurance,Registration,Warranty,Other)",
+        "label": "Type",
+        "required": true,
+        "list": "Reminder type"
+      },
+      "due_date": {
+        "type": "date",
+        "label": "Due date",
+        "required": true
+      },
+      "assigned_to": {
+        "type": "text",
+        "label": "Assigned to",
+        "required": false
+      },
+      "follow_up": {
+        "type": "enum(Call,Visit,WhatsApp,Email,SMS,Meeting)",
+        "label": "Follow-up type",
+        "required": false
+      },
+      "notes": {
+        "type": "long",
+        "label": "Notes",
+        "required": false
+      }
+    },
+    "states": [
+      "pending",
+      "contacted",
+      "appointment_booked",
+      "done",
+      "ignored"
+    ],
+    "initial": "pending",
+    "transitions": {
+      "contact": [
+        "pending"
+      ],
+      "book": [
+        "pending",
+        "contacted"
+      ],
+      "done": [
+        "contacted",
+        "appointment_booked"
+      ],
+      "ignore": [
+        "pending",
+        "contacted"
+      ]
+    }
+  },
+  "mechanics": {
+    "label": "Mechanics",
+    "group": "Workshop",
+    "roles": [
+      "workshop"
+    ],
+    "fields": {
+      "mechanic_type": {
+        "type": "enum(Internal,External)",
+        "label": "Type",
+        "required": true,
+        "list": "Mechanic type"
+      },
+      "code": {
+        "type": "text",
+        "label": "Code",
+        "required": true
+      },
+      "name": {
+        "type": "text",
+        "label": "Name",
+        "required": true
+      },
+      "phone": {
+        "type": "text",
+        "label": "Phone",
+        "required": false
+      },
+      "role": {
+        "type": "enum(Mechanic,Lead Mechanic)",
+        "label": "Role",
+        "required": false
+      },
+      "specialization": {
+        "type": "text",
+        "label": "Specialization",
+        "required": false
+      },
+      "employee_id": {
+        "type": "ref(employees)",
+        "label": "Linked employee (blank = standalone)",
+        "required": false,
+        "list": false
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "spare_requisitions": {
+    "label": "Spare requisition",
+    "group": "Workshop",
+    "roles": [
+      "workshop"
+    ],
+    "fields": {
+      "request_date": {
+        "type": "date",
+        "label": "Date",
+        "required": true
+      },
+      "branch_id": {
+        "type": "ref(branches)",
+        "label": "Store",
+        "required": true
+      },
+      "required_by": {
+        "type": "date",
+        "label": "Required by",
+        "required": false
+      },
+      "part_id": {
+        "type": "ref(parts)",
+        "label": "Item",
+        "required": true
+      },
+      "quantity": {
+        "type": "int",
+        "label": "Quantity",
+        "required": true
+      },
+      "notes": {
+        "type": "long",
+        "label": "Notes",
+        "required": false
+      },
+      "job_id": {
+        "type": "ref(work_orders)",
+        "label": "Job card",
+        "required": false
+      }
+    },
+    "states": [
+      "draft",
+      "approved",
+      "issued",
+      "cancelled"
+    ],
+    "initial": "draft",
+    "transitions": {
+      "approve": [
+        "draft"
+      ],
+      "cancel": [
+        "draft",
+        "approved"
+      ],
+      "issue": [
+        "approved"
+      ]
+    }
+  },
+  "vehicle_readiness": {
+    "label": "Vehicle readiness",
+    "group": "Rental",
+    "roles": [
+      "operations",
+      "workshop"
+    ],
+    "fields": {
+      "vehicle_id": {
+        "type": "ref(vehicles)",
+        "label": "Vehicle",
+        "required": true
+      },
+      "contract_id": {
+        "type": "ref(contracts)",
+        "label": "Agreement",
+        "required": false
+      },
+      "cleaned": {
+        "type": "enum(no,yes)",
+        "label": "Cleaned",
+        "required": true
+      },
+      "fuel_ok": {
+        "type": "enum(no,yes)",
+        "label": "Fuel or charge topped up",
+        "required": true
+      },
+      "safety_ok": {
+        "type": "enum(no,yes)",
+        "label": "Safety and damage checked",
+        "required": true
+      },
+      "work_order_id": {
+        "type": "ref(work_orders)",
+        "label": "Damage job card",
+        "required": false
+      },
+      "notes": {
+        "type": "long",
+        "label": "Notes",
+        "required": false
+      }
+    },
+    "states": [
+      "pending",
+      "ready"
+    ],
+    "initial": "pending",
+    "transitions": {
+      "ready": [
+        "pending"
+      ]
+    }
+  },
+  "vehicle_movements": {
+    "label": "Delivery & collection",
+    "group": "Rental",
+    "roles": [
+      "operations",
+      "sales"
+    ],
+    "fields": {
+      "reservation_id": {
+        "type": "ref(reservations)",
+        "label": "Booking",
+        "required": true
+      },
+      "kind": {
+        "type": "enum(Delivery,Collection)",
+        "label": "Type",
+        "required": true
+      },
+      "address": {
+        "type": "long",
+        "label": "Address",
+        "required": true
+      },
+      "scheduled_at": {
+        "type": "datetime",
+        "label": "Scheduled at",
+        "required": true
+      },
+      "driver_id": {
+        "type": "ref(drivers)",
+        "label": "Driver",
+        "required": false
+      },
+      "charge": {
+        "type": "decimal",
+        "label": "Charge (before tax)",
+        "required": false
+      },
+      "notes": {
+        "type": "long",
+        "label": "Notes",
+        "required": false
+      },
+      "receiver_name": {
+        "type": "text",
+        "label": "Received by",
+        "required": false
+      }
+    },
+    "states": [
+      "scheduled",
+      "on_the_way",
+      "completed",
+      "cancelled"
+    ],
+    "initial": "scheduled",
+    "transitions": {
+      "dispatch": [
+        "scheduled"
+      ],
+      "arrive": [
+        "on_the_way"
+      ],
+      "cancel": [
+        "scheduled"
+      ]
+    }
+  },
+  "general_masters": {
+    "label": "General masters",
+    "group": "Administration",
+    "roles": [
+      "operations"
+    ],
+    "fields": {
+      "list_type": {
+        "type": "enum(Account Type,Approval Status,Notification Type,Payment Mode,Priority,Task Type)",
+        "label": "List",
+        "required": true
+      },
+      "code": {
+        "type": "text",
+        "label": "Code",
+        "required": true
+      },
+      "name": {
+        "type": "text",
+        "label": "Name",
+        "required": true
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "geographic_areas": {
+    "label": "Geographic Data",
+    "group": "Administration",
+    "roles": [
+      "operations"
+    ],
+    "fields": {
+      "country": {
+        "type": "text",
+        "label": "Country",
+        "required": true
+      },
+      "state": {
+        "type": "text",
+        "label": "State",
+        "required": false
+      },
+      "district": {
+        "type": "text",
+        "label": "District",
+        "required": false
+      },
+      "city": {
+        "type": "text",
+        "label": "City",
+        "required": false
+      },
+      "postal_codes": {
+        "type": "long",
+        "label": "Postal Codes",
+        "required": false,
+        "list": false
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "attributes": {
+    "label": "Attributes",
+    "group": "Administration",
+    "roles": [
+      "operations"
+    ],
+    "fields": {
+      "name": {
+        "type": "text",
+        "label": "Name",
+        "required": true
+      },
+      "attribute_values": {
+        "type": "long",
+        "label": "Values",
+        "required": false
+      },
+      "geographic_details": {
+        "type": "long",
+        "label": "Geographic details",
+        "required": false
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "price_lists": {
+    "label": "Rental Pricing",
+    "group": "Rental",
+    "roles": [
+      "sales",
+      "operations"
+    ],
+    "fields": {
+      "name": {
+        "type": "text",
+        "label": "Price list name",
+        "required": true
+      },
+      "branch_id": {
+        "type": "ref(branches)",
+        "label": "Branch",
+        "required": true
+      },
+      "location": {
+        "type": "text",
+        "label": "Location",
+        "required": false
+      },
+      "effective_date": {
+        "type": "date",
+        "label": "Effective Date",
+        "required": true
+      },
+      "currency_code": {
+        "type": "text",
+        "label": "Currency code of these prices (blank = company currency)",
+        "required": false
+      },
+      "notes": {
+        "type": "long",
+        "label": "Notes",
+        "required": false
+      }
+    },
+    "states": [
+      "draft",
+      "active",
+      "cancelled"
+    ],
+    "initial": "draft",
+    "transitions": {
+      "activate": [
+        "draft"
+      ],
+      "cancel": [
+        "draft",
+        "active"
+      ]
+    }
+  },
+  "price_list_items": {
+    "label": "Pricing items",
+    "group": "Rental",
+    "roles": [
+      "sales",
+      "operations"
+    ],
+    "fields": {
+      "price_list_id": {
+        "type": "ref(price_lists)",
+        "label": "Price list",
+        "required": true
+      },
+      "vehicle_id": {
+        "type": "ref(vehicles)",
+        "label": "Vehicle No",
+        "required": true
+      },
+      "rate_type": {
+        "type": "enum(Per Day,Fixed,Per Hour,Per KM,Per Month)",
+        "label": "Rent Type",
+        "required": true
+      },
+      "price": {
+        "type": "decimal",
+        "label": "Price",
+        "required": true
+      },
+      "deposit_amount": {
+        "type": "decimal",
+        "label": "Security deposit",
+        "required": true
+      },
+      "travel_type": {
+        "type": "enum(Within City,Inter-City,Inter-Country)",
+        "label": "Travel Type",
+        "required": false,
+        "list": "Travel type"
+      },
+      "rental_type": {
+        "type": "enum(Self Drive,With Driver,Equipment with Operator)",
+        "label": "Drive Type",
+        "required": false,
+        "list": "Rental type"
+      },
+      "drive_charge": {
+        "type": "decimal",
+        "label": "Drive Type Charges",
+        "required": false
+      },
+      "min_hours": {
+        "type": "int",
+        "label": "Requires Minimum Time (hours)",
+        "required": false
+      },
+      "max_hours": {
+        "type": "int",
+        "label": "Restrict Maximum Time (hours)",
+        "required": false
+      },
+      "min_km": {
+        "type": "int",
+        "label": "Requires Minimum Distance (KM)",
+        "required": false
+      },
+      "max_km": {
+        "type": "int",
+        "label": "Restrict Maximum Distance (KM)",
+        "required": false
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "price_list_charges": {
+    "label": "Standard charges",
+    "group": "Rental",
+    "roles": [
+      "sales",
+      "operations"
+    ],
+    "fields": {
+      "price_list_id": {
+        "type": "ref(price_lists)",
+        "label": "Price list",
+        "required": true
+      },
+      "charge_type": {
+        "type": "enum(Airport Pickup,Delivery Fee,Cleaning Fee,Driver Fee,Fuel Charge,Insurance,Late Return Fee,Toll Charge,Other)",
+        "label": "Charge Type",
+        "required": true
+      },
+      "basis": {
+        "type": "enum(Fixed,Per Hour,Per KM,Per Day,Per Month)",
+        "label": "Charge Basis",
+        "required": true
+      },
+      "amount": {
+        "type": "decimal",
+        "label": "Amount (before tax)",
+        "required": true
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "legacy_rates": {
+    "label": "Legacy rental pricing",
+    "group": "Rental",
+    "roles": [
+      "sales",
+      "operations"
+    ],
+    "fields": {
+      "vehicle_id": {
+        "type": "ref(vehicles)",
+        "label": "Vehicle",
+        "required": true
+      },
+      "rental_type": {
+        "type": "enum(Self Drive,With Driver,Equipment with Operator)",
+        "label": "Rental type",
+        "required": false,
+        "list": "Rental type"
+      },
+      "duration_type": {
+        "type": "enum(Daily,Hourly,Weekly,Monthly,Yearly)",
+        "label": "Duration type",
+        "required": false,
+        "list": "Duration type"
+      },
+      "rate_type": {
+        "type": "enum(Per Day,Fixed,Per Hour,Per KM,Per Month)",
+        "label": "Rate type",
+        "required": true
+      },
+      "rate": {
+        "type": "decimal",
+        "label": "Rate",
+        "required": true
+      },
+      "deposit_amount": {
+        "type": "decimal",
+        "label": "Deposit",
+        "required": true
+      },
+      "tax_percent": {
+        "type": "decimal",
+        "label": "Tax %",
+        "required": false
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "price_adjustments": {
+    "label": "Season, weekend & one-way pricing",
+    "group": "Rental",
+    "roles": [
+      "sales",
+      "operations"
+    ],
+    "fields": {
+      "name": {
+        "type": "text",
+        "label": "Name",
+        "required": true
+      },
+      "kind": {
+        "type": "enum(Season,Weekend,One-way,Utilisation)",
+        "label": "Type",
+        "required": true
+      },
+      "percent": {
+        "type": "decimal",
+        "label": "Surcharge % (season, weekend)",
+        "required": false
+      },
+      "amount": {
+        "type": "decimal",
+        "label": "One-way fee",
+        "required": false
+      },
+      "date_from": {
+        "type": "date",
+        "label": "Season from",
+        "required": false
+      },
+      "date_to": {
+        "type": "date",
+        "label": "Season to",
+        "required": false
+      },
+      "branch_id": {
+        "type": "ref(branches)",
+        "label": "Pickup branch (empty = all)",
+        "required": false
+      },
+      "to_branch_id": {
+        "type": "ref(branches)",
+        "label": "Return branch (one-way)",
+        "required": false
+      },
+      "min_utilisation": {
+        "type": "int",
+        "label": "Utilisation: apply when booked fleet reaches %",
+        "required": false,
+        "list": false
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "rental_extras": {
+    "label": "Rental extras & cover",
+    "group": "Rental",
+    "roles": [
+      "operations",
+      "sales"
+    ],
+    "fields": {
+      "name": {
+        "type": "text",
+        "label": "Extra (child seat, waiver, GPS...)",
+        "required": true
+      },
+      "basis": {
+        "type": "enum(Per day,Once)",
+        "label": "Charged",
+        "required": true
+      },
+      "amount": {
+        "type": "decimal",
+        "label": "Price",
+        "required": true
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "contract_extras": {
+    "label": "Extras on agreements",
+    "group": "Rental",
+    "roles": [
+      "operations"
+    ],
+    "fields": {
+      "contract_id": {
+        "type": "ref(contracts)",
+        "label": "Agreement",
+        "required": true
+      },
+      "extra_id": {
+        "type": "ref(rental_extras)",
+        "label": "Extra",
+        "required": true
+      },
+      "quantity": {
+        "type": "int",
+        "label": "Quantity",
+        "required": true
+      },
+      "basis": {
+        "type": "text",
+        "label": "Charged",
+        "required": false
+      },
+      "amount": {
+        "type": "decimal",
+        "label": "Agreed price",
+        "required": false
+      }
+    },
+    "states": [
+      "active",
+      "removed"
+    ],
+    "initial": "active",
+    "transitions": {
+      "remove": [
+        "active"
+      ]
+    }
+  },
+  "damage_items": {
+    "label": "Damage approval",
+    "group": "Rental",
+    "roles": [
+      "operations",
+      "workshop",
+      "finance"
+    ],
+    "fields": {
+      "contract_id": {
+        "type": "ref(contracts)",
+        "label": "Agreement",
+        "required": true
+      },
+      "description": {
+        "type": "long",
+        "label": "Damage",
+        "required": true
+      },
+      "estimate": {
+        "type": "decimal",
+        "label": "Repair estimate",
+        "required": true
+      },
+      "liability": {
+        "type": "decimal",
+        "label": "Customer pays",
+        "required": true
+      },
+      "notes": {
+        "type": "long",
+        "label": "Notes / dispute reason",
+        "required": false
+      }
+    },
+    "states": [
+      "reported",
+      "approved",
+      "waived",
+      "disputed",
+      "billed"
+    ],
+    "initial": "reported",
+    "transitions": {
+      "approve": [
+        "reported",
+        "disputed"
+      ],
+      "waive": [
+        "reported",
+        "disputed"
+      ],
+      "dispute": [
+        "reported",
+        "approved"
+      ],
+      "bill": [
+        "approved"
+      ]
+    }
+  },
+  "tyre_battery_records": {
+    "label": "Tyre & battery records",
+    "group": "Workshop",
+    "roles": [
+      "workshop",
+      "operations"
+    ],
+    "fields": {
+      "vehicle_id": {
+        "type": "ref(vehicles)",
+        "label": "Vehicle",
+        "required": true
+      },
+      "item": {
+        "type": "enum(Tyre,Battery)",
+        "label": "Item",
+        "required": true
+      },
+      "action": {
+        "type": "enum(Fitted,Rotated,Replaced,Removed)",
+        "label": "Action",
+        "required": true
+      },
+      "serial_no": {
+        "type": "text",
+        "label": "Serial / position",
+        "required": false
+      },
+      "done_on": {
+        "type": "date",
+        "label": "Date",
+        "required": true
+      },
+      "odometer": {
+        "type": "int",
+        "label": "Odometer",
+        "required": false
+      },
+      "cost": {
+        "type": "decimal",
+        "label": "Cost",
+        "required": false
+      },
+      "vendor_id": {
+        "type": "ref(vendors)",
+        "label": "Supplier",
+        "required": false
+      },
+      "warranty_until": {
+        "type": "date",
+        "label": "Warranty until",
+        "required": false
+      }
+    },
+    "states": [
+      "recorded"
+    ],
+    "initial": "recorded",
+    "transitions": {}
+  },
+  "charging_sessions": {
+    "label": "EV charging",
+    "group": "Fleet",
+    "roles": [
+      "operations"
+    ],
+    "fields": {
+      "vehicle_id": {
+        "type": "ref(vehicles)",
+        "label": "Vehicle",
+        "required": true
+      },
+      "contract_id": {
+        "type": "ref(contracts)",
+        "label": "Agreement",
+        "required": false
+      },
+      "charged_at": {
+        "type": "datetime",
+        "label": "Charged at",
+        "required": true
+      },
+      "location": {
+        "type": "text",
+        "label": "Charging location",
+        "required": true
+      },
+      "kwh": {
+        "type": "decimal",
+        "label": "Energy kWh",
+        "required": true
+      },
+      "cost": {
+        "type": "decimal",
+        "label": "Cost",
+        "required": true
+      },
+      "battery_from": {
+        "type": "int",
+        "label": "Battery % before",
+        "required": false
+      },
+      "battery_to": {
+        "type": "int",
+        "label": "Battery % after",
+        "required": false
+      }
+    },
+    "states": [
+      "recorded"
+    ],
+    "initial": "recorded",
+    "transitions": {}
+  },
+  "brokers": {
+    "label": "Brokers & agents",
+    "group": "Customer & sales",
+    "roles": [
+      "sales",
+      "finance"
+    ],
+    "fields": {
+      "name": {
+        "type": "text",
+        "label": "Name",
+        "required": true
+      },
+      "phone": {
+        "type": "text",
+        "label": "Phone",
+        "required": false
+      },
+      "email": {
+        "type": "text",
+        "label": "Email",
+        "required": false
+      },
+      "commission_percent": {
+        "type": "decimal",
+        "label": "Commission %",
+        "required": true
+      },
+      "rate_discount": {
+        "type": "decimal",
+        "label": "Agent rate discount %",
+        "required": false,
+        "list": false
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "commissions": {
+    "label": "Broker commissions",
+    "group": "Finance",
+    "roles": [
+      "finance"
+    ],
+    "fields": {
+      "broker_id": {
+        "type": "ref(brokers)",
+        "label": "Broker",
+        "required": true
+      },
+      "contract_id": {
+        "type": "ref(contracts)",
+        "label": "Agreement",
+        "required": true
+      },
+      "base_amount": {
+        "type": "decimal",
+        "label": "Rental amount",
+        "required": true
+      },
+      "amount": {
+        "type": "decimal",
+        "label": "Commission",
+        "required": true
+      }
+    },
+    "states": [
+      "pending",
+      "approved",
+      "paid"
+    ],
+    "initial": "pending",
+    "transitions": {
+      "approve": [
+        "pending"
+      ],
+      "pay": [
+        "approved"
+      ]
+    }
+  },
+  "waitlist": {
+    "label": "Waitlist",
+    "group": "Rental",
+    "roles": [
+      "operations",
+      "sales"
+    ],
+    "fields": {
+      "customer_id": {
+        "type": "ref(customers)",
+        "label": "Customer",
+        "required": true
+      },
+      "group_id": {
+        "type": "ref(vehicle_groups)",
+        "label": "Vehicle group",
+        "required": true
+      },
+      "branch_id": {
+        "type": "ref(branches)",
+        "label": "Branch",
+        "required": true
+      },
+      "starts_at": {
+        "type": "datetime",
+        "label": "From",
+        "required": true
+      },
+      "ends_at": {
+        "type": "datetime",
+        "label": "To",
+        "required": true
+      },
+      "notes": {
+        "type": "long",
+        "label": "Notes",
+        "required": false
+      }
+    },
+    "states": [
+      "waiting",
+      "offered",
+      "booked",
+      "cancelled"
+    ],
+    "initial": "waiting",
+    "transitions": {
+      "offer": [
+        "waiting"
+      ],
+      "fulfil": [
+        "offered"
+      ],
+      "cancel": [
+        "waiting",
+        "offered"
+      ]
+    }
+  },
+  "dropdown_options": {
+    "label": "Dropdown lists",
+    "group": "Administration",
+    "roles": [
+      "operations"
+    ],
+    "fields": {
+      "list_name": {
+        "type": "enum(Booking channel,Duration type,Expense category,Mechanic type,Reminder type,Rental type,Service type,Travel type,Workshop service type)",
+        "label": "List",
+        "required": true
+      },
+      "value": {
+        "type": "text",
+        "label": "Value",
+        "required": true
+      },
+      "hide": {
+        "type": "enum(no,yes)",
+        "label": "Hide this value from the list",
+        "required": true
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "document_templates": {
+    "label": "Invoice, quotation & agreement styles",
+    "group": "Administration",
+    "roles": [
+      "finance",
+      "sales"
+    ],
+    "fields": {
+      "doc_type": {
+        "type": "enum(Invoice,Quotation,Agreement)",
+        "label": "Document",
+        "required": true
+      },
+      "title": {
+        "type": "text",
+        "label": "Heading (e.g. Tax Invoice)",
+        "required": true
+      },
+      "style": {
+        "type": "enum(Classic,Modern,Compact)",
+        "label": "Layout",
+        "required": true
+      },
+      "colour": {
+        "type": "enum(Blue,Black,Green,Red)",
+        "label": "Colour",
+        "required": true
+      },
+      "company_name": {
+        "type": "text",
+        "label": "Company name on document",
+        "required": false
+      },
+      "company_details": {
+        "type": "long",
+        "label": "Address, phone, email, registration numbers",
+        "required": false
+      },
+      "intro": {
+        "type": "long",
+        "label": "Text above the details",
+        "required": false
+      },
+      "terms": {
+        "type": "long",
+        "label": "Terms and conditions / footer",
+        "required": false
+      },
+      "payment_details": {
+        "type": "long",
+        "label": "Bank and payment details",
+        "required": false
+      },
+      "signature_label": {
+        "type": "text",
+        "label": "Signature line label",
+        "required": false
+      },
+      "title_ar": {
+        "type": "text",
+        "label": "Arabic title",
+        "required": false,
+        "list": false
+      },
+      "intro_ar": {
+        "type": "long",
+        "label": "Arabic introduction",
+        "required": false,
+        "list": false
+      },
+      "terms_ar": {
+        "type": "long",
+        "label": "Arabic terms and conditions",
+        "required": false,
+        "list": false
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "promo_codes": {
+    "label": "Promo codes",
+    "group": "Administration",
+    "roles": [
+      "sales",
+      "operations"
+    ],
+    "fields": {
+      "code": {
+        "type": "text",
+        "label": "Code",
+        "required": true
+      },
+      "percent": {
+        "type": "decimal",
+        "label": "Discount %",
+        "required": true
+      },
+      "valid_from": {
+        "type": "date",
+        "label": "Pickup from",
+        "required": true
+      },
+      "valid_to": {
+        "type": "date",
+        "label": "Pickup to",
+        "required": true
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "cash_movements": {
+    "label": "Petty cash & drawer movements",
+    "group": "Finance",
+    "roles": [
+      "finance"
+    ],
+    "fields": {
+      "session_id": {
+        "type": "ref:cash_sessions",
+        "label": "Cashier shift",
+        "required": true
+      },
+      "kind": {
+        "type": "enum(in,out,head_office)",
+        "label": "Money in or out",
+        "required": true
+      },
+      "amount": {
+        "type": "decimal",
+        "label": "Amount",
+        "required": true
+      },
+      "reason": {
+        "type": "text",
+        "label": "Reason",
+        "required": true
+      }
+    },
+    "states": [
+      "draft",
+      "posted"
+    ],
+    "initial": "draft",
+    "transitions": {
+      "post": [
+        "draft"
+      ]
+    }
+  },
+  "customer_addresses": {
+    "label": "Customer addresses",
+    "group": "Sales",
+    "roles": [
+      "sales",
+      "operations",
+      "credit"
+    ],
+    "fields": {
+      "customer_id": {
+        "type": "ref(customers)",
+        "label": "Customer",
+        "required": true,
+        "list": false
+      },
+      "address_type": {
+        "type": "enum(Registered,Billing,Shipping,Contact,Emergency)",
+        "label": "Address Type",
+        "required": true,
+        "list": false
+      },
+      "line1": {
+        "type": "text",
+        "label": "Address Line 1",
+        "required": true,
+        "list": false
+      },
+      "line2": {
+        "type": "text",
+        "label": "Address Line 2",
+        "required": false,
+        "list": false
+      },
+      "line3": {
+        "type": "text",
+        "label": "Address Line 3",
+        "required": false,
+        "list": false
+      },
+      "city": {
+        "type": "text",
+        "label": "City",
+        "required": false,
+        "list": false
+      },
+      "district": {
+        "type": "text",
+        "label": "District",
+        "required": false,
+        "list": false
+      },
+      "state": {
+        "type": "text",
+        "label": "State",
+        "required": false,
+        "list": false
+      },
+      "postal_code": {
+        "type": "text",
+        "label": "Postal Code",
+        "required": false,
+        "list": false
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "customer_feedback": {
+    "label": "Customer feedback",
+    "group": "Workshop",
+    "roles": [
+      "operations",
+      "workshop",
+      "sales"
+    ],
+    "fields": {
+      "customer_id": {
+        "type": "ref(customers)",
+        "label": "Customer",
+        "required": true,
+        "list": false
+      },
+      "vehicle_id": {
+        "type": "ref(vehicles)",
+        "label": "Vehicle",
+        "required": false,
+        "list": false
+      },
+      "feedback_date": {
+        "type": "date",
+        "label": "Date",
+        "required": true,
+        "list": false
+      },
+      "rating": {
+        "type": "enum(5,4,3,2,1)",
+        "label": "Rating",
+        "required": true,
+        "list": false
+      },
+      "comments": {
+        "type": "long",
+        "label": "Feedback",
+        "required": true,
+        "list": false
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "customer_complaints": {
+    "label": "Customer complaints",
+    "group": "Workshop",
+    "roles": [
+      "operations",
+      "workshop",
+      "sales"
+    ],
+    "fields": {
+      "customer_id": {
+        "type": "ref(customers)",
+        "label": "Customer",
+        "required": true,
+        "list": false
+      },
+      "vehicle_id": {
+        "type": "ref(vehicles)",
+        "label": "Vehicle",
+        "required": false,
+        "list": false
+      },
+      "complaint_date": {
+        "type": "date",
+        "label": "Date",
+        "required": true,
+        "list": false
+      },
+      "complaint": {
+        "type": "long",
+        "label": "Complaint",
+        "required": true,
+        "list": false
+      },
+      "assigned_to": {
+        "type": "text",
+        "label": "Assigned To",
+        "required": false,
+        "list": false
+      },
+      "resolution": {
+        "type": "long",
+        "label": "Resolution",
+        "required": false,
+        "list": false
+      }
+    },
+    "states": [
+      "open",
+      "in_progress",
+      "resolved"
+    ],
+    "initial": "open",
+    "transitions": {
+      "start": [
+        "open"
+      ],
+      "resolve": [
+        "open",
+        "in_progress"
+      ]
+    }
+  },
+  "currencies": {
+    "label": "Currencies",
+    "group": "Finance",
+    "roles": [
+      "finance"
+    ],
+    "fields": {
+      "code": {
+        "type": "text",
+        "label": "Currency code (e.g. USD)",
+        "required": true,
+        "list": false
+      },
+      "name": {
+        "type": "text",
+        "label": "Name",
+        "required": true,
+        "list": false
+      },
+      "rate": {
+        "type": "text",
+        "label": "Units for 1 unit of company currency",
+        "required": true,
+        "list": false
+      }
+    },
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "initial": "active",
+    "transitions": {
+      "deactivate": [
+        "active"
+      ],
+      "activate": [
+        "inactive"
+      ]
+    }
+  },
+  "cheques": {
+    "label": "Cheque register",
+    "group": "Finance",
+    "roles": [
+      "finance"
+    ],
+    "fields": {
+      "customer_id": {
+        "type": "ref(customers)",
+        "label": "Customer",
+        "required": true,
+        "list": true
+      },
+      "invoice_id": {
+        "type": "ref(invoices)",
+        "label": "Invoice",
+        "required": false,
+        "list": false
+      },
+      "cheque_no": {
+        "type": "text",
+        "label": "Cheque number",
+        "required": true,
+        "list": true
+      },
+      "bank": {
+        "type": "text",
+        "label": "Bank",
+        "required": true,
+        "list": true
+      },
+      "cheque_date": {
+        "type": "date",
+        "label": "Cheque date",
+        "required": true,
+        "list": true
+      },
+      "amount": {
+        "type": "decimal",
+        "label": "Amount",
+        "required": true,
+        "list": true
+      },
+      "notes": {
+        "type": "long",
+        "label": "Notes",
+        "required": false,
+        "list": false
+      }
+    },
+    "states": [
+      "received",
+      "deposited",
+      "cleared",
+      "bounced"
+    ],
+    "initial": "received",
+    "transitions": {
+      "deposit": [
+        "received"
+      ],
+      "clear": [
+        "deposited"
+      ],
+      "bounce": [
+        "deposited"
+      ]
+    }
+  },
+  "vehicle_tenders": {
+    "label": "Vehicle tenders",
+    "group": "Procurement",
+    "roles": [
+      "operations",
+      "finance"
+    ],
+    "fields": {
+      "title": {
+        "type": "text",
+        "label": "Tender title",
+        "required": true,
+        "list": true
+      },
+      "group_id": {
+        "type": "ref(vehicle_groups)",
+        "label": "Vehicle group",
+        "required": true,
+        "list": true
+      },
+      "quantity": {
+        "type": "int",
+        "label": "Vehicles needed",
+        "required": true,
+        "list": true
+      },
+      "closing_date": {
+        "type": "date",
+        "label": "Closing date",
+        "required": true,
+        "list": true
+      },
+      "specification": {
+        "type": "long",
+        "label": "Specification",
+        "required": false,
+        "list": false
+      }
+    },
+    "states": [
+      "draft",
+      "open",
+      "awarded",
+      "cancelled"
+    ],
+    "initial": "draft",
+    "transitions": {
+      "open": [
+        "draft"
+      ],
+      "award": [
+        "open"
+      ],
+      "cancel": [
+        "draft",
+        "open"
+      ]
+    }
+  },
+  "tender_bids": {
+    "label": "Tender bids",
+    "group": "Procurement",
+    "roles": [
+      "operations",
+      "finance"
+    ],
+    "fields": {
+      "tender_id": {
+        "type": "ref(vehicle_tenders)",
+        "label": "Tender",
+        "required": true,
+        "list": true
+      },
+      "vendor_id": {
+        "type": "ref(vendors)",
+        "label": "Supplier",
+        "required": true,
+        "list": true
+      },
+      "make_model": {
+        "type": "text",
+        "label": "Make and model",
+        "required": true,
+        "list": true
+      },
+      "unit_price": {
+        "type": "decimal",
+        "label": "Price per vehicle",
+        "required": true,
+        "list": true
+      },
+      "delivery_on": {
+        "type": "date",
+        "label": "Delivery date",
+        "required": true,
+        "list": true
+      },
+      "notes": {
+        "type": "long",
+        "label": "Notes",
+        "required": false,
+        "list": false
+      }
+    },
+    "states": [
+      "submitted",
+      "selected",
+      "not_selected"
+    ],
+    "initial": "submitted",
+    "transitions": {}
   }
 }

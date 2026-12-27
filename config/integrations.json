@@ -27,6 +27,11 @@
       "invoice_id": "id",
       "amount": "money",
       "currency": "currency"
+    },
+    "charge_recurring": {
+      "contract_id": "id",
+      "amount": "money",
+      "currency": "currency"
     }
   },
   "banking": {
@@ -79,6 +84,12 @@
     },
     "delivery_status": {
       "provider_reference": "ref"
+    },
+    "send_invoice": {
+      "invoice_id": "id"
+    },
+    "send_agreement": {
+      "contract_id": "id"
     }
   },
   "maps": {
@@ -146,10 +157,16 @@
   "analytics": {
     "dataset_refresh": {
       "dataset_ref": "ref"
+    },
+    "price_suggestion": {
+      "group_id": "id"
     }
   },
   "identity": {
     "account_verify": {
+      "customer_id": "id"
+    },
+    "credit_check": {
       "customer_id": "id"
     }
   },
@@ -189,6 +206,21 @@
   "payroll": {
     "attendance_export": {
       "employee_id": "id",
+      "from": "date",
+      "to": "date"
+    }
+  },
+  "einvoice": {
+    "submit": {
+      "invoice_id": "id"
+    },
+    "status": {
+      "provider_reference": "ref"
+    }
+  },
+  "charging": {
+    "sessions": {
+      "vehicle_id": "id",
       "from": "date",
       "to": "date"
     }

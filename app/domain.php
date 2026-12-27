@@ -5,6 +5,19 @@ require_once __DIR__.'/enterprise.php';
 require_once __DIR__.'/advanced_domain.php';
 require_once __DIR__.'/enterprise_plus.php';
 require_once __DIR__.'/enterprise_max.php';
+require_once __DIR__.'/rental_flow.php';
+require_once __DIR__.'/workflow_links.php';
+require_once __DIR__.'/rental_pricing.php';
+require_once __DIR__.'/pro_features.php';
+require_once __DIR__.'/pro_ops.php';
+require_once __DIR__.'/customise.php';
+require_once __DIR__.'/counter.php';
+require_once __DIR__.'/screens.php';
+require_once __DIR__.'/pro_more.php';
+require_once __DIR__.'/lookup.php';
+require_once __DIR__.'/complete.php';
+require_once __DIR__.'/integrations.php';
+require_once __DIR__.'/icons.php';
 function invoice_balance(array $u,array $i): int {
     $r=one("SELECT COALESCE(SUM(amount),0) total FROM payments WHERE tenant_id=? AND invoice_id=? AND status='posted'",[$u['tenant_id'],$i['id']]);
     return max(0,invoice_total($i)+max_reversed($u,(int)$i['id'])-cents($r['total'])-posted_sum($u,'credit_notes','invoice_id',(int)$i['id'])-posted_sum($u,'deposit_allocations','invoice_id',(int)$i['id'])-posted_sum($u,'advance_allocations','invoice_id',(int)$i['id'])-posted_sum($u,'bad_debts','invoice_id',(int)$i['id']));
@@ -26,15 +39,16 @@ function vehicle_available(array $u,array $r,string $exclude='',int $id=0): arra
     must($vehicle['registration_expiry']>=substr($r['ends_at'],0,10)&&$vehicle['insurance_expiry']>=substr($r['ends_at'],0,10),'Registration or insurance expired before planned return.');
     foreach(['reservations'=>"'confirmed','checked_out'",'contracts'=>"'active'",'trips'=>"'assigned','in_progress'"] as $m=>$states){
        $q="SELECT id FROM $m WHERE tenant_id=? AND vehicle_id=? AND status IN($states) AND starts_at<? AND ends_at>?";$v=[$u['tenant_id'],$r['vehicle_id'],$r['ends_at'],$r['starts_at']];
+       if($m==='reservations')$q.=" AND NOT EXISTS(SELECT 1 FROM contracts k WHERE k.tenant_id=reservations.tenant_id AND k.reservation_id=reservations.id AND k.status IN('returned','closed','cancelled'))";
        if($exclude===$m){$q.=" AND id<>?";$v[]=$id;}
        if($m==='reservations'&&!empty($r['reservation_id'])){$q.=" AND id<>?";$v[]=$r['reservation_id'];}
        must(!one($q." LIMIT 1",$v),'Vehicle has a conflicting booking, agreement or trip.');
     }
     return $vehicle;
 }
-function pricing(array $u,int $vehicle,int $customer,string $start,string $end): array {
+function pricing(array $u,int $vehicle,int $customer,string $start,string $end,?string $travel=null): array {
     $v=row_for($u,'vehicles',$vehicle);$g=row_for($u,'vehicle_groups',(int)$v['group_id']);
-    $rule=one("SELECT * FROM rates WHERE tenant_id=? AND status='active' AND group_id=? AND (branch_id IS NULL OR branch_id=?) AND (customer_id IS NULL OR customer_id=?) AND valid_from<=? AND valid_to>=? ORDER BY (customer_id IS NOT NULL) DESC,(branch_id IS NOT NULL) DESC,priority DESC,id DESC LIMIT 1",[$u['tenant_id'],$v['group_id'],$v['branch_id'],$customer,substr($start,0,10),substr($end,0,10)]);
+    $rule=one("SELECT * FROM rates WHERE tenant_id=? AND status='active' AND group_id=? AND (branch_id IS NULL OR branch_id=?) AND (customer_id IS NULL OR customer_id=?) AND (vehicle_id IS NULL OR vehicle_id=?) AND (travel_type IS NULL OR travel_type=?) AND valid_from<=? AND valid_to>=? ORDER BY (customer_id IS NOT NULL) DESC,(vehicle_id IS NOT NULL) DESC,(travel_type IS NOT NULL) DESC,(branch_id IS NOT NULL) DESC,priority DESC,id DESC LIMIT 1",[$u['tenant_id'],$v['group_id'],$v['branch_id'],$customer,$vehicle,$travel,substr($start,0,10),substr($end,0,10)]);
     $r=$rule?:$g;$days=max(1,(int)ceil((strtotime($end)-strtotime($start))/86400));must($days<=3660,'Quote period too long.');
     // Dynamic program: cheapest mix of 1-, 7-, and 30-day blocks; no hidden rate assumptions.
     $cost=[0];for($i=1;$i<=$days;$i++){$cost[$i]=$cost[$i-1]+cents($r['daily_rate']);if(cents($r['weekly_rate'])>0)$cost[$i]=min($cost[$i],$cost[max(0,$i-7)]+cents($r['weekly_rate']));if(cents($r['monthly_rate'])>0)$cost[$i]=min($cost[$i],$cost[max(0,$i-30)]+cents($r['monthly_rate']));}
@@ -44,13 +58,17 @@ function pricing(array $u,int $vehicle,int $customer,string $start,string $end):
 function create_invoice(array $u,array $r,string $key,string $desc,int $amount): int {
     $existing=one("SELECT id FROM invoices WHERE tenant_id=? AND source_key=?",[$u['tenant_id'],$key]);if($existing)return (int)$existing['id'];
     $customer=row_for($u,'customers',(int)$r['customer_id']);$date=date('Y-m-d');
-    return insert_internal($u,'invoices',['customer_id'=>$r['customer_id'],'contract_id'=>$r['contract_id']??null,'branch_id'=>$r['branch_id'],'description'=>$desc,'subtotal'=>money($amount),'tax_percent'=>$u['tax_percent'],'issued_on'=>$date,'due_on'=>date('Y-m-d',strtotime($date.' +'.(int)$customer['payment_days'].' days')),'source_key'=>$key]);
+    return insert_internal($u,'invoices',['customer_id'=>$r['customer_id'],'contract_id'=>$r['contract_id']??null,'branch_id'=>$r['branch_id'],'description'=>$desc,'subtotal'=>money($amount),'tax_percent'=>tax_for($u,$r['branch_id']),'issued_on'=>$date,'due_on'=>date('Y-m-d',strtotime($date.' +'.(int)$customer['payment_days'].' days')),'source_key'=>$key]);
 }
 function stock_balance(array $u,int $part): int {
     $a=one("SELECT COALESCE(SUM(CASE WHEN move_kind IN('receipt','adjust_in') THEN quantity ELSE -quantity END),0) qty FROM stock_moves WHERE tenant_id=? AND part_id=? AND status='posted'",[$u['tenant_id'],$part]);return (int)$a['qty'];
 }
 function action_target(string $a): string {
-    return ['qualify'=>'qualified','quote'=>'quoted','win'=>'won','lose'=>'lost','hold'=>'hold','release'=>'active','retire'=>'retired','send'=>'sent','accept'=>'accepted','reject'=>'rejected','confirm'=>'confirmed','cancel'=>'cancelled','no_show'=>'no_show','checkout'=>'checked_out','activate'=>'active','return'=>'returned','close'=>'closed','complete'=>'completed','approve'=>'approved','refund'=>'refunded','post'=>'posted','void'=>'void','submit'=>'submitted','promise'=>'promised','escalate'=>'escalated','resolve'=>'resolved','review'=>'review','receive'=>'received','start'=>'in_progress','assign'=>'assigned','settle'=>'settled','verify'=>'verified','bill'=>'billed','match'=>'matched','sell'=>'sold','remove'=>'removed','open'=>'open','deactivate'=>'inactive'][$a]??'';
+    return ['deposit'=>'deposited','clear'=>'cleared','bounce'=>'bounced','open'=>'open','award'=>'awarded','qualify'=>'qualified','quote'=>'quoted','win'=>'won','lose'=>'lost','hold'=>'hold','release'=>'active','retire'=>'retired','send'=>'sent','accept'=>'accepted','reject'=>'rejected','confirm'=>'confirmed','cancel'=>'cancelled','no_show'=>'no_show','checkout'=>'checked_out','activate'=>'active','return'=>'returned','close'=>'closed','complete'=>'completed','approve'=>'approved','refund'=>'refunded','post'=>'posted','void'=>'void','submit'=>'submitted','promise'=>'promised','escalate'=>'escalated','resolve'=>'resolved','review'=>'review','receive'=>'received','start'=>'in_progress','assign'=>'assigned','settle'=>'settled','verify'=>'verified','bill'=>'billed','match'=>'matched','sell'=>'sold','remove'=>'removed','open'=>'open','deactivate'=>'inactive','ready'=>'ready','dispatch'=>'on_the_way','arrive'=>'completed','issue'=>'issued','convert'=>'converted','contact'=>'contacted','book'=>'appointment_booked','done'=>'done','ignore'=>'ignored','waive'=>'waived','dispute'=>'disputed','pay'=>'paid','offer'=>'offered','fulfil'=>'booked'][$a]??'';
+}
+function return_inspection_charges(array $u,int $contract): int {
+    $i=one("SELECT damage_charge,other_charge,extra_km_charge,late_charge,fuel_charge FROM inspections WHERE tenant_id=? AND contract_id=? AND direction='in' AND status='completed' ORDER BY id DESC LIMIT 1",[$u['tenant_id'],$contract]);
+    $sum=0;foreach($i?:[] as $v)$sum+=cents($v??'0');return $sum;
 }
 function apply_action(array $u,string $m,int $id,int $version,string $a): void {
     must(permit($u,$m,true),'Permission denied.');
@@ -61,14 +79,22 @@ function apply_action(array $u,string $m,int $id,int $version,string $a): void {
         $target=($m==='tickets'&&$a==='assign')?'in_progress':action_target($a);must($target!=='','Unknown transition.');
         if(in_array($a,['approve','reject'],true)&&in_array($m,['credit_reviews','purchase_orders','transfers','work_orders','disposals','extensions','manual_journals','credit_notes','return_branches','vehicle_exchanges','additional_drivers','attendance'],true))must((int)$r['created_by']!==(int)$u['id'],'Maker and approver must differ.');
         if($m==='customers')must(in_array($u['role'],['admin','credit'],true),'Credit administrator approval required.');
+        complete_action($u,$m,$r,$a);
         if($m==='reservations'){
-            if($a==='confirm'){eligible($u,(int)$r['customer_id'],0);vehicle_available($u,$r,'reservations',$id);}
+            if($a==='confirm'){eligible($u,(int)$r['customer_id'],0);vehicle_available($u,$r,'reservations',$id);if(($r['rental_charge']??null)===null){$priced=[];rental_prepare($u,$m,$r,$priced);patch_internal($u,$m,$id,$priced);}}
             if($a==='checkout'){
-                $v=vehicle_available($u,$r,'reservations',$id);$price=pricing($u,(int)$r['vehicle_id'],(int)$r['customer_id'],$r['starts_at'],$r['ends_at']);eligible($u,(int)$r['customer_id'],cents($price['rate_total']));
+                $v=vehicle_available($u,$r,'reservations',$id);$price=pricing($u,(int)$r['vehicle_id'],(int)$r['customer_id'],$r['starts_at'],$r['ends_at']);if(($r['rental_charge']??null)!==null){$price['rate_total']=$r['rental_charge'];$price['deposit_required']=$r['deposit_amount'];}if(($r['km_rate']??null)!==null){$price['included_km']=(int)$r['distance_km'];$price['excess_km_rate']=$r['km_rate'];}eligible($u,(int)$r['customer_id'],cents($price['rate_total']));
                 $cid=insert_internal($u,'contracts',['customer_id'=>$r['customer_id'],'vehicle_id'=>$r['vehicle_id'],'branch_id'=>$r['branch_id'],'reservation_id'=>$id,'kind'=>'rental','starts_at'=>$r['starts_at'],'ends_at'=>$r['ends_at'],'rate_total'=>$price['rate_total'],'deposit_required'=>$price['deposit_required'],'included_km'=>$price['included_km'],'excess_km_rate'=>$price['excess_km_rate'],'out_odometer'=>$v['odometer']]);
+                if(!empty($r['drop_branch_id']))patch_internal($u,'contracts',$cid,['return_branch_id'=>$r['drop_branch_id']]);
                 event($u,'contract.draft_created',$cid,['reservation_id'=>$id]);
             }
         }
+        if($m==='workshop_enquiries'&&$a==='convert'){
+            $job=insert_internal($u,'work_orders',['vehicle_id'=>$r['vehicle_id'],'kind'=>$r['service_type']==='Periodic'?'preventive':'repair','description'=>$r['complaint'],'estimated_cost'=>'0.000','scheduled_on'=>substr($r['appointment_at']??$r['enquiry_date'],0,10)]);
+            patch_internal($u,$m,$id,['work_order_id'=>$job]);
+        }
+        flow_links($u,$m,$r,$a);
+        pro_transition($u,$m,$r,$a);
         if($m==='contracts'){
             if($a==='cancel'&&$r['reservation_id']){row_for($u,'reservations',(int)$r['reservation_id'],true);patch_internal($u,'reservations',(int)$r['reservation_id'],['status'=>'cancelled']);}
             if($a==='activate'){
@@ -88,7 +114,7 @@ function apply_action(array $u,string $m,int $id,int $version,string $a): void {
                 plus_return_fees($u,$r,$insp,date('Y-m-d H:i:s'));patch_internal($u,$m,$id,['in_odometer'=>$insp['odometer']]);patch_internal($u,'vehicles',(int)$r['vehicle_id'],['status'=>'available','odometer'=>$insp['odometer'],'branch_id'=>$r['return_branch_id']??$r['branch_id']]);
             }
             if($a==='close'){
-                $extra=max(0,(int)$r['in_odometer']-(int)$r['out_odometer']+(int)($r['replacement_km']??0)-(int)$r['included_km'])*cents($r['excess_km_rate'])+cents($r['extra_charges']??'0')+plus_final_fees($u,$id);
+                $extra=max(0,(int)$r['in_odometer']-(int)$r['out_odometer']+(int)($r['replacement_km']??0)-(int)$r['included_km'])*cents($r['excess_km_rate'])+cents($r['extra_charges']??'0')+plus_final_fees($u,$id)+return_inspection_charges($u,$id)+movement_charges($u,$r)+contract_extra_charges($u,$r);
                 $base=$r['kind']==='rental'?cents($r['rate_total']):0;
                 if($base+$extra>0)create_invoice($u,array_merge($r,['contract_id'=>$id]),'contract-close-'.$id,'Agreement final charges #'.$id,$base+$extra);
             }
@@ -99,7 +125,12 @@ function apply_action(array $u,string $m,int $id,int $version,string $a): void {
             must($r['new_end']>$c['ends_at'],'New end must be later than current end.');
             $period=array_merge($c,['starts_at'=>$c['ends_at'],'ends_at'=>$r['new_end']]);
             vehicle_available($u,$period,'contracts',(int)$c['id']);
-            $pr=pricing($u,(int)$c['vehicle_id'],(int)$c['customer_id'],$c['ends_at'],$r['new_end']);
+            $pr=pricing($u,(int)$c['vehicle_id'],(int)$c['customer_id'],$c['ends_at'],$r['new_end'],one('SELECT travel_type FROM reservations WHERE tenant_id=? AND id=?',[$u['tenant_id'],(int)($c['reservation_id']??0)])['travel_type']??null);
+            $booked=$c['reservation_id']?row_for($u,'reservations',(int)$c['reservation_id']):null;
+            if($booked&&!empty($booked['rate_type'])){ // keep the agreed price: same average per day as the agreement
+                $base=cents($c['rate_total'])-(!empty($booked['drop_branch_id'])?price_adjust($u,$booked,0):0);
+                $pr['rate_total']=money((int)round($base*(strtotime($r['new_end'])-strtotime($c['ends_at']))/max(1,strtotime($c['ends_at'])-strtotime($c['starts_at']))));
+            }
             eligible($u,(int)$c['customer_id'],cents($pr['rate_total']));
             patch_internal($u,'contracts',(int)$c['id'],['ends_at'=>$r['new_end'],'rate_total'=>money(cents($c['rate_total'])+cents($pr['rate_total'])),'included_km'=>(int)$c['included_km']+(int)$pr['included_km']]);
             event($u,'contract.extended',(int)$c['id'],['extension_id'=>$id]);

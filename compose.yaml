@@ -28,5 +28,9 @@ services:
       ARTIFY_DB_PASS: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
       APP_ALLOW_HTTP: "1"
       APP_TIMEZONE: Asia/Bahrain
+    volumes:
+      - mobility_uploads:/var/www/html/storage
+volumes:
 volumes:
   mobility_db:
+  mobility_uploads:

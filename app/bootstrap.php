@@ -20,6 +20,10 @@ function db(): PDO {
 }
 function query(string $sql,array $params=[]): PDOStatement {if(defined('ARTIFY_SQLITE_TEST')&&ARTIFY_SQLITE_TEST===true){$sql=preg_replace('/\s+FOR UPDATE\b/i','',$sql);$sql=str_replace('INSERT IGNORE','INSERT OR IGNORE',$sql);}$s=db()->prepare($sql);$s->execute($params);return $s;}
 function one(string $sql,array $params=[]): ?array {$r=query($sql,$params)->fetch();return $r?:null;}
+// Versioned address, so browsers can keep the file for a year and still get every update.
+function asset(string $file): string {static $v=[];if(!isset($v[$file]))$v[$file]=substr((string)md5_file(__DIR__.'/../public/assets/'.$file),0,8);return 'assets/'.$file.'?v='.$v[$file];}
+// Fonts are fetched with the stylesheet, so text does not move after the page appears.
+function head_assets(): string {$o='';foreach([400,500,600,700] as $w)$o.='<link rel="preload" href="assets/fonts/poppins-latin-'.$w.'-normal.woff2" as="font" type="font/woff2" crossorigin>';return $o.'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="assets/icon-192.png"><meta name="theme-color" content="#1173d4"><link rel="stylesheet" href="'.asset('app.css').'">';}
 function esc($s): string {return htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function specs(): array {static $m; if (!$m) $m=json_decode(file_get_contents(ROOT.'/config/modules.json'),true,512,JSON_THROW_ON_ERROR);return $m;}
 function spec(string $m): array {if (!isset(specs()[$m])) throw new DomainException('Unknown module.');return specs()[$m];}
@@ -67,12 +71,12 @@ function audit(array $u,string $m,int $id,string $action,array $detail=[]): void
 function event(array $u,string $type,int $id,array $data=[]): void {
     query("INSERT INTO outbox(tenant_id,event_type,aggregate_id,payload) VALUES(?,?,?,?)",[$u['tenant_id'],$type,$id,json_encode($data,JSON_THROW_ON_ERROR)]);
 }
-function tx(callable $fn) {db()->beginTransaction();try{$x=$fn();db()->commit();return $x;}catch(Throwable $e){db()->rollBack();throw $e;}}
+function tx(callable $fn) {if(db()->inTransaction())return $fn();db()->beginTransaction();try{$x=$fn();db()->commit();return $x;}catch(Throwable $e){db()->rollBack();throw $e;}}
 function clean_value(array $u,array $f,$v) {
     if ($v===null||$v==='') {must(!$f['required'],$f['label'].' is required.');return null;}
     must(is_scalar($v),'Invalid field.');$v=trim((string)$v);$t=$f['type'];$ref=ref_module($t);
     if ($ref) {must(ctype_digit($v)&&(int)$v>0,'Invalid reference.');row_for($u,$ref,(int)$v);return (int)$v;}
-    if(strpos($t,'enum(')===0){must(in_array($v,enum_values($t),true),'Invalid choice.');return $v;}
+    if(strpos($t,'enum(')===0){must(in_array($v,list_values($u,$f),true),'Invalid choice.');return $v;}
     if($t==='decimal')return money(cents($v));
     if($t==='int'){must((bool)preg_match('/^\d{1,9}$/D',$v),'Invalid number.');return (int)$v;}
     if($t==='date'||$t==='datetime'){
@@ -101,6 +105,9 @@ function editable_fields(string $m,array $r,array $u): array {
     elseif($m==='disputes'&&$r['status']==='review')$fields=['resolution'];
     elseif($m==='claims'&&$r['status']==='approved')$fields=['settled_amount','notes'];
     elseif($m==='disposals'&&$r['status']==='approved')$fields=['sale_value','sale_date','notes'];
+    elseif($m==='fines'&&$r['status']==='verified')$fields=['contract_id','customer_id'];
+    elseif($m==='spare_requisitions'&&$r['status']==='approved')$fields=['job_id','notes'];
+    elseif($m==='damage_items'&&$r['status']==='approved')$fields=['notes'];
     else $fields=[];
     if($m==='customers')$fields=array_diff($fields,['credit_limit','payment_days']);
     if($m==='vehicles')$fields=array_diff($fields,['branch_id','odometer','vin','purchase_cost']);
@@ -128,6 +135,34 @@ function business_validation(array $u,string $m,array $r): void {
     if($m==='reservations'||$m==='contracts'||$m==='trips'){ $v=row_for($u,'vehicles',(int)$r['vehicle_id']);must($v['branch_id']==$r['branch_id'],'Vehicle belongs to another branch.');}
     if($m==='transfers')must($r['from_branch_id']!=$r['to_branch_id'],'Transfer branches must differ.');
 }
+function rental_prepare(array $u,string $m,array $r,array &$f): void {
+    pro_prepare($u,$m,$r,$f);more_validate($u,$m,$r);complete_validate($u,$m,$r);counter_prepare($u,$m,$r);
+    if($m==='promo_codes'){must(cents($r['percent'])>0&&cents($r['percent'])<=100000,'Discount must be between 0 and 100%.');must($r['valid_to']>=$r['valid_from'],'End date is before start date.');}
+    if($m==='vehicle_movements'){
+        $b=row_for($u,'reservations',(int)$r['reservation_id']);must(!in_array($b['status'],['cancelled','no_show'],true),'This booking is not active.');
+        must(!one("SELECT id FROM contracts WHERE tenant_id=? AND reservation_id=? AND status IN('closed','cancelled')",[$u['tenant_id'],$b['id']]),'The agreement is already closed.');
+        must(($r['charge']??null)===null||$r['charge']===''||cents($r['charge'])>=0,'Charge cannot be negative.');
+    }
+    if($m==='price_lists'&&($r['currency_code']??'')!=='')company_rate($u,(string)$r['currency_code']);
+    if($m==='price_list_items'){$l=row_for($u,'price_lists',(int)$r['price_list_id']);must(row_for($u,'vehicles',(int)$r['vehicle_id'])['branch_id']==$l['branch_id'],'Vehicle belongs to another branch.');}
+    if(in_array($m,['price_list_items','price_list_charges','legacy_rates'],true))foreach(['price','amount','rate','deposit_amount','drive_charge','tax_percent'] as $k)must(($r[$k]??null)===null||$r[$k]===''||cents($r[$k])>=0,'Amounts cannot be negative.');
+    if($m==='price_adjustments'){
+        must($r['kind']!=='Season'||(!empty($r['date_from'])&&!empty($r['date_to'])&&$r['date_to']>=$r['date_from']),'Enter the season dates.');
+        must($r['kind']==='One-way'?($r['amount']??'')!=='':($r['percent']??'')!=='','Enter the surcharge % or the one-way fee.');
+        must(cents($r['percent']??'0')>=0&&cents($r['amount']??'0')>=0,'Amounts cannot be negative.');
+    }
+    if($m==='rates'&&!empty($r['vehicle_id']))must(row_for($u,'vehicles',(int)$r['vehicle_id'])['group_id']==$r['group_id'],'Vehicle is not in this vehicle group.');
+    if($m==='inspections'&&$r['direction']==='out')must(cents($r['damage_charge']??'0')+cents($r['other_charge']??'0')+cents($r['extra_km_charge']??'0')+cents($r['late_charge']??'0')+cents($r['fuel_charge']??'0')===0,'Charges can only be entered on a return inspection.');
+    if($m!=='reservations')return;
+    // Rental Pricing, then Legacy Rental Pricing, then the daily/weekly/monthly rate card.
+    $p=rental_price($u,$r)??pricing($u,(int)$r['vehicle_id'],(int)$r['customer_id'],$r['starts_at'],$r['ends_at'],$r['travel_type']??null);
+    $p['rate_total']=money(promo_price($u,$r,contract_discount($u,$r,price_adjust($u,$r,cents($p['rate_total'])))));
+    $f['rental_charge']=$p['rate_total'];$f['km_rate']=$p['km_rate']??null;if(!empty($p['billed_km']))$f['distance_km']=$p['billed_km'];$f['deposit_amount']=money(cents($p['deposit_required']));
+    $f['tax_rate']=money(cents(tax_for($u,$r['branch_id']??null)));
+    $total=invoice_total(['subtotal'=>$p['rate_total'],'tax_percent'=>$f['tax_rate']]);
+    $f['tax_amount']=money($total-cents($p['rate_total']));$f['total_amount']=money($total);
+    must(cents($r['advance_amount']??'0')<=$total,'Advance cannot exceed the total.');
+}
 function save_record(array $u,string $m,array $data,?int $id=null): int {
     must(permit($u,$m,true),'Permission denied.');$s=spec($m);
     return tx(function()use($u,$m,$data,$id,$s){
@@ -141,6 +176,7 @@ function save_record(array $u,string $m,array $data,?int $id=null): int {
         if(function_exists('plus_prepare')){plus_prepare($u,$m,$r,$fields);$r=array_merge($old??[],$fields);}
         if(function_exists('advanced_prepare')){advanced_prepare($u,$m,$r,$fields,$id);$r=array_merge($old??[],$fields);}
         business_validation($u,$m,$r);
+        rental_prepare($u,$m,$r,$fields);
         if(function_exists('enterprise_validation'))enterprise_validation($u,$m,$r,$id);
         if(!$old)return insert_internal($u,$m,$fields);
         patch_internal($u,$m,$id,$fields);audit($u,$m,$id,'update',['fields'=>array_keys($fields)]);return $id;

@@ -1,0 +1,26 @@
+-- REST API access keys for every screen
+CREATE TABLE api_keys (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  label VARCHAR(100) NOT NULL,
+  key_hash CHAR(64) NOT NULL,
+  modules TEXT NOT NULL,
+  can_write INT NOT NULL DEFAULT 0,
+  active INT NOT NULL DEFAULT 1,
+  last_used_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY api_hash(key_hash),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE api_requests (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  key_id BIGINT UNSIGNED NOT NULL,
+  request_key VARCHAR(100) NOT NULL,
+  body_sha CHAR(64) NOT NULL,
+  response TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY api_once(key_id,request_key),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

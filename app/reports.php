@@ -8,6 +8,20 @@ function list_rows(array $u,string $m,int $page=1,string $status=''): array {
 }
 function report_rows(array $u,string $report): array {
     $t=$u['tenant_id'];
+    $rental=rental_report($u,$report);if($rental!==null)return $rental;
+    if($report==='job_variance')return job_variance_rows($u);
+    if(($done=complete_rows($u,$report))!==null)return $done;
+    if($report==='profitability')return profitability_rows($u);
+    if($report==='deposit_settlement'){
+        must(in_array($u['role'],['admin','finance','credit','auditor'],true),'Permission denied.');$out=[];
+        foreach(query("SELECT d.id,d.contract_id,d.amount,d.status,d.method,d.reference,c.name customer,k.status agreement FROM deposits d JOIN contracts k ON k.tenant_id=d.tenant_id AND k.id=d.contract_id JOIN customers c ON c.tenant_id=d.tenant_id AND c.id=d.customer_id WHERE d.tenant_id=? AND d.status<>'draft' ORDER BY d.id DESC LIMIT 200",[$t])->fetchAll() as $d){
+            $used=0;foreach(query("SELECT amount FROM deposit_allocations WHERE tenant_id=? AND deposit_id=? AND status='posted'",[$t,$d['id']])->fetchAll() as $a)$used+=cents($a['amount']);
+            $charges=0;$due=0;foreach(query("SELECT * FROM invoices WHERE tenant_id=? AND contract_id=? AND status<>'void'",[$t,$d['contract_id']])->fetchAll() as $i){$charges+=invoice_total($i);$due+=invoice_balance($u,$i);}
+            $left=cents($d['amount'])-$used;
+            $out[]=['agreement_id'=>$d['contract_id'],'customer'=>$d['customer'],'agreement_status'=>$d['agreement'],'deposit'=>money(cents($d['amount'])),'used'=>money($used),'charges_with_tax'=>money($charges),'balance_due'=>money(max(0,$due)),'deposit_left'=>money($d['status']==='held'?$left:0),'refunded'=>money($d['status']==='refunded'?$left:0),'mode'=>$d['method'],'reference'=>$d['reference']];
+        }
+        return $out;
+    }
     if(in_array($report,['fleet_forecast','cash_forecast','collection_priority','maintenance_priority','branch_revenue'],true)){
         if(in_array($report,['cash_forecast','collection_priority','branch_revenue'],true))must(in_array($u['role'],['admin','finance','credit','auditor'],true),'Permission denied.');
         else must(in_array($u['role'],['admin','operations','workshop','auditor'],true),'Permission denied.');
@@ -91,3 +105,23 @@ function report_rows(array $u,string $report): array {
     throw new DomainException('Unknown report.');
 }
 function csv_rows(array $rows): void {header('Content-Type: text/csv; charset=utf-8');header('Content-Disposition: attachment; filename="artify-report.csv"');$out=fopen('php://output','w');if($rows){fputcsv($out,array_keys($rows[0]));foreach($rows as $r){$safe=[];foreach($r as $v){$v=(string)$v;$safe[]=preg_match('/^[\x00-\x20]*[=+\-@]/',$v)?"'".$v:$v;}fputcsv($out,$safe);}}fclose($out);}
+function rental_report(array $u,string $report): ?array {
+    $roles=['booking_register'=>['operations','sales'],'handover_register'=>['operations'],'return_register'=>['operations'],'pricing_register'=>['operations','sales'],'finance_postings'=>['finance']];
+    if(!isset($roles[$report]))return null;
+    must(in_array($u['role'],array_merge(['admin','auditor'],$roles[$report]),true),'Permission denied.');$t=[$u['tenant_id']];
+    $party="JOIN customers c ON c.tenant_id=k.tenant_id AND c.id=k.customer_id JOIN vehicles v ON v.tenant_id=k.tenant_id AND v.id=k.vehicle_id";
+    if($report==='booking_register'){$rows=query("SELECT k.id booking,c.name customer,v.plate vehicle,k.rental_type,k.starts_at pickup,k.ends_at due,k.rental_charge,k.tax_amount,k.total_amount total,k.deposit_amount deposit,k.advance_amount advance,k.status FROM reservations k $party WHERE k.tenant_id=? ORDER BY k.id DESC LIMIT 500",$t)->fetchAll();foreach($rows as &$r)$r['status']=booking_label($u,['id'=>$r['booking'],'status'=>$r['status']]);unset($r);return $rows;}
+    if($report==='handover_register'||$report==='return_register'){
+        $dir=$report==='handover_register'?'out':'in';$extra=$dir==='out'?'':',k.in_odometer-k.out_odometer km_run,i.damage_charge,i.other_charge';
+        return query("SELECT k.reservation_id booking,c.name customer,v.plate vehicle,i.created_at recorded_at,i.odometer,i.fuel_percent$extra,k.status agreement FROM inspections i JOIN contracts k ON k.tenant_id=i.tenant_id AND k.id=i.contract_id $party WHERE i.tenant_id=? AND i.direction='$dir' AND i.status='completed' ORDER BY i.id DESC LIMIT 500",$t)->fetchAll();
+    }
+    if($report==='pricing_register'){
+        $today=date('Y-m-d');$out=[];
+        foreach(query("SELECT b.name scope,i.rate_type,i.travel_type,l.effective_date valid_from,NULL valid_to,l.status list_status,i.status,v.plate vehicle,i.price rate,i.deposit_amount deposit FROM price_list_items i JOIN price_lists l ON l.tenant_id=i.tenant_id AND l.id=i.price_list_id JOIN branches b ON b.tenant_id=l.tenant_id AND b.id=l.branch_id JOIN vehicles v ON v.tenant_id=i.tenant_id AND v.id=i.vehicle_id WHERE i.tenant_id=? ORDER BY i.id DESC LIMIT 300",$t)->fetchAll() as $x){$x['status']=$x['list_status']==='draft'?'Draft':($x['list_status']!=='active'||$x['status']!=='active'?'Cancelled':($x['valid_from']>$today?'Scheduled':'Active'));$out[]=$x;}
+        foreach(query("SELECT 'Legacy' scope,r.rate_type,NULL travel_type,NULL valid_from,NULL valid_to,r.status,v.plate vehicle,r.rate,r.deposit_amount deposit FROM legacy_rates r JOIN vehicles v ON v.tenant_id=r.tenant_id AND v.id=r.vehicle_id WHERE r.tenant_id=? ORDER BY r.id DESC LIMIT 300",$t)->fetchAll() as $x){$x['status']=$x['status']==='active'?'Active':'Cancelled';$out[]=$x;}
+        foreach(query("SELECT g.name scope,'Per Day' rate_type,r.travel_type,r.valid_from,r.valid_to,r.status,v.plate vehicle,r.daily_rate rate,r.deposit FROM rates r JOIN vehicle_groups g ON g.tenant_id=r.tenant_id AND g.id=r.group_id LEFT JOIN vehicles v ON v.tenant_id=r.tenant_id AND v.id=r.vehicle_id WHERE r.tenant_id=? ORDER BY r.id DESC LIMIT 300",$t)->fetchAll() as $x){$x['status']=$x['status']!=='active'?'Cancelled':($x['valid_from']>$today?'Scheduled':($x['valid_to']<$today?'Expired':'Active'));$out[]=$x;}
+        return array_map(function($x)use($u){return ['scope'=>$x['scope'],'billing'=>$x['rate_type'],'travel'=>$x['travel_type'],'from'=>$x['valid_from'],'to'=>$x['valid_to'],'status'=>$x['status'],'vehicle'=>$x['vehicle'],'rate'=>$x['rate'],'deposit'=>$x['deposit'],'tax_percent'=>$u['tax_percent']];},$out);
+    }
+    $journal=query("SELECT h.posted_on date,h.source_key source,h.id reference,a.code,a.name account,'' party,l.debit,l.credit,h.description narration FROM journal_lines l JOIN journal_headers h ON h.tenant_id=l.tenant_id AND h.id=l.journal_id JOIN ledger_accounts a ON a.tenant_id=l.tenant_id AND a.id=l.account_id WHERE l.tenant_id=? ORDER BY h.id DESC LIMIT 1000",$t)->fetchAll();
+    foreach($journal as &$j)$j['party']=journal_party($u,(string)$j['source']);unset($j);return $journal;
+}

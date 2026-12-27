@@ -1935,3 +1935,767 @@ CREATE TABLE agreement_acceptances (
 
 CREATE TABLE geofence_alerts (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, tenant_id BIGINT UNSIGNED NOT NULL, reading_id BIGINT UNSIGNED NOT NULL, geofence_id BIGINT UNSIGNED NOT NULL, distance_m BIGINT UNSIGNED NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY reading_zone(tenant_id,reading_id,geofence_id), FOREIGN KEY(tenant_id,reading_id) REFERENCES location_readings(tenant_id,id), FOREIGN KEY(tenant_id,geofence_id) REFERENCES geofences(tenant_id,id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE agreement_signatures (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, tenant_id BIGINT UNSIGNED NOT NULL, acceptance_id BIGINT UNSIGNED NOT NULL, portal_user_id BIGINT UNSIGNED NOT NULL, snapshot_hash VARCHAR(64) NOT NULL, signed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY acceptance_once(tenant_id,acceptance_id), FOREIGN KEY(tenant_id,acceptance_id) REFERENCES agreement_acceptances(tenant_id,id), FOREIGN KEY(portal_user_id) REFERENCES portal_users(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Rental booking, handover and return fields (all optional, existing rows stay valid)
+ALTER TABLE reservations ADD COLUMN rental_type VARCHAR(64) NULL, ADD COLUMN duration_type VARCHAR(64) NULL, ADD COLUMN rate_type VARCHAR(64) NULL, ADD COLUMN travel_type VARCHAR(64) NULL, ADD COLUMN distance_km BIGINT NULL, ADD COLUMN advance_amount DECIMAL(18,3) NULL, ADD COLUMN rental_charge DECIMAL(18,3) NULL, ADD COLUMN deposit_amount DECIMAL(18,3) NULL, ADD COLUMN tax_rate DECIMAL(18,3) NULL, ADD COLUMN tax_amount DECIMAL(18,3) NULL, ADD COLUMN total_amount DECIMAL(18,3) NULL;
+ALTER TABLE inspections ADD COLUMN licence_no VARCHAR(255) NULL, ADD COLUMN chk_exterior VARCHAR(64) NULL, ADD COLUMN chk_interior VARCHAR(64) NULL, ADD COLUMN chk_tyres VARCHAR(64) NULL, ADD COLUMN chk_lights VARCHAR(64) NULL, ADD COLUMN chk_documents VARCHAR(64) NULL, ADD COLUMN chk_spare_tyre VARCHAR(64) NULL, ADD COLUMN chk_tools VARCHAR(64) NULL, ADD COLUMN chk_accessories VARCHAR(64) NULL, ADD COLUMN damage_charge DECIMAL(18,3) NULL, ADD COLUMN other_charge DECIMAL(18,3) NULL;
+
+-- Artify360 workflow screens: workshop records, vehicle details and per-vehicle / travel-type pricing
+CREATE TABLE workshop_enquiries (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'open',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  enquiry_date DATE NOT NULL,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  vehicle_id BIGINT UNSIGNED NOT NULL,
+  source VARCHAR(255) NULL,
+  service_type VARCHAR(64) NOT NULL,
+  appointment_at DATETIME NULL,
+  complaint TEXT NOT NULL,
+  pickup_required VARCHAR(64) NULL,
+  pickup_address TEXT NULL,
+  work_order_id BIGINT UNSIGNED NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,customer_id) REFERENCES customers(tenant_id,id),
+  FOREIGN KEY(tenant_id,vehicle_id) REFERENCES vehicles(tenant_id,id),
+  FOREIGN KEY(tenant_id,work_order_id) REFERENCES work_orders(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE service_reminders (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'pending',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  vehicle_id BIGINT UNSIGNED NOT NULL,
+  reminder_type VARCHAR(64) NOT NULL,
+  due_date DATE NOT NULL,
+  assigned_to VARCHAR(255) NULL,
+  follow_up VARCHAR(64) NULL,
+  notes TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,customer_id) REFERENCES customers(tenant_id,id),
+  FOREIGN KEY(tenant_id,vehicle_id) REFERENCES vehicles(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE mechanics (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  mechanic_type VARCHAR(64) NOT NULL,
+  code VARCHAR(255) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  phone VARCHAR(255) NULL,
+  role VARCHAR(255) NULL,
+  specialization VARCHAR(255) NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE spare_requisitions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'draft',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  request_date DATE NOT NULL,
+  branch_id BIGINT UNSIGNED NOT NULL,
+  required_by DATE NULL,
+  part_id BIGINT UNSIGNED NOT NULL,
+  quantity BIGINT NOT NULL,
+  notes TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,branch_id) REFERENCES branches(tenant_id,id),
+  FOREIGN KEY(tenant_id,part_id) REFERENCES parts(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE vehicles ADD COLUMN engine_no VARCHAR(255) NULL, ADD COLUMN capacity BIGINT NULL, ADD COLUMN location VARCHAR(255) NULL, ADD COLUMN geo_city VARCHAR(255) NULL;
+ALTER TABLE rates ADD COLUMN vehicle_id BIGINT UNSIGNED NULL, ADD COLUMN travel_type VARCHAR(64) NULL, ADD CONSTRAINT fk_rates_vehicle FOREIGN KEY(tenant_id,vehicle_id) REFERENCES vehicles(tenant_id,id);
+
+-- Workflow links: vehicle readiness, delivery and collection, spare issue to job card
+CREATE TABLE vehicle_readiness (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'pending',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  vehicle_id BIGINT UNSIGNED NOT NULL,
+  contract_id BIGINT UNSIGNED NULL,
+  cleaned VARCHAR(64) NOT NULL,
+  fuel_ok VARCHAR(64) NOT NULL,
+  safety_ok VARCHAR(64) NOT NULL,
+  work_order_id BIGINT UNSIGNED NULL,
+  notes TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,vehicle_id) REFERENCES vehicles(tenant_id,id),
+  FOREIGN KEY(tenant_id,contract_id) REFERENCES contracts(tenant_id,id),
+  FOREIGN KEY(tenant_id,work_order_id) REFERENCES work_orders(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE vehicle_movements (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'scheduled',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  reservation_id BIGINT UNSIGNED NOT NULL,
+  kind VARCHAR(64) NOT NULL,
+  address TEXT NOT NULL,
+  scheduled_at DATETIME NOT NULL,
+  driver_id BIGINT UNSIGNED NULL,
+  charge DECIMAL(18,3) NULL,
+  notes TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,reservation_id) REFERENCES reservations(tenant_id,id),
+  FOREIGN KEY(tenant_id,driver_id) REFERENCES drivers(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE spare_requisitions ADD COLUMN job_id BIGINT UNSIGNED NULL, ADD CONSTRAINT fk_requisition_job FOREIGN KEY(tenant_id,job_id) REFERENCES work_orders(tenant_id,id);
+
+-- Artify360 General and vehicle masters
+CREATE TABLE general_masters (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  list_type VARCHAR(64) NOT NULL,
+  code VARCHAR(255) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE geographic_areas (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  country VARCHAR(255) NOT NULL,
+  state VARCHAR(255) NULL,
+  district VARCHAR(255) NULL,
+  city VARCHAR(255) NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE attributes (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  name VARCHAR(255) NOT NULL,
+  attribute_values TEXT NULL,
+  geographic_details TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Artify360 Rental Pricing, standard charges and Legacy Rental Pricing
+CREATE TABLE price_lists (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'draft',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  name VARCHAR(255) NOT NULL,
+  branch_id BIGINT UNSIGNED NOT NULL,
+  location VARCHAR(255) NULL,
+  effective_date DATE NOT NULL,
+  notes TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,branch_id) REFERENCES branches(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE price_list_items (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  price_list_id BIGINT UNSIGNED NOT NULL,
+  vehicle_id BIGINT UNSIGNED NOT NULL,
+  rate_type VARCHAR(64) NOT NULL,
+  price DECIMAL(18,3) NOT NULL,
+  deposit_amount DECIMAL(18,3) NOT NULL,
+  travel_type VARCHAR(64) NULL,
+  rental_type VARCHAR(64) NULL,
+  drive_charge DECIMAL(18,3) NULL,
+  min_hours BIGINT NULL,
+  max_hours BIGINT NULL,
+  min_km BIGINT NULL,
+  max_km BIGINT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,price_list_id) REFERENCES price_lists(tenant_id,id),
+  FOREIGN KEY(tenant_id,vehicle_id) REFERENCES vehicles(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE price_list_charges (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  price_list_id BIGINT UNSIGNED NOT NULL,
+  charge_type VARCHAR(255) NOT NULL,
+  basis VARCHAR(64) NOT NULL,
+  amount DECIMAL(18,3) NOT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,price_list_id) REFERENCES price_lists(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE legacy_rates (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  vehicle_id BIGINT UNSIGNED NOT NULL,
+  rental_type VARCHAR(64) NULL,
+  duration_type VARCHAR(64) NULL,
+  rate_type VARCHAR(64) NOT NULL,
+  rate DECIMAL(18,3) NOT NULL,
+  deposit_amount DECIMAL(18,3) NOT NULL,
+  tax_percent DECIMAL(18,3) NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,vehicle_id) REFERENCES vehicles(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE reservations ADD COLUMN km_rate DECIMAL(18,3) NULL;
+
+-- Pro features: season/weekend/one-way pricing, EV fields, handover and return photos and signatures
+CREATE TABLE price_adjustments (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  name VARCHAR(255) NOT NULL,
+  kind VARCHAR(64) NOT NULL,
+  percent DECIMAL(18,3) NULL,
+  amount DECIMAL(18,3) NULL,
+  date_from DATE NULL,
+  date_to DATE NULL,
+  branch_id BIGINT UNSIGNED NULL,
+  to_branch_id BIGINT UNSIGNED NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,branch_id) REFERENCES branches(tenant_id,id),
+  FOREIGN KEY(tenant_id,to_branch_id) REFERENCES branches(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE attachments (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  contract_id BIGINT UNSIGNED NOT NULL,
+  kind VARCHAR(32) NOT NULL,
+  file_name VARCHAR(80) NOT NULL,
+  mime VARCHAR(40) NOT NULL,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  FOREIGN KEY(tenant_id,contract_id) REFERENCES contracts(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE reservations ADD COLUMN drop_branch_id BIGINT UNSIGNED NULL;
+-- MariaDB rejects this on a referenced table with checks on; the new column is empty, so no row is skipped.
+SET FOREIGN_KEY_CHECKS=0;
+ALTER TABLE reservations ADD CONSTRAINT fk_reservation_drop FOREIGN KEY(tenant_id,drop_branch_id) REFERENCES branches(tenant_id,id);
+SET FOREIGN_KEY_CHECKS=1;
+ALTER TABLE vehicles ADD COLUMN fuel_type VARCHAR(64) NULL, ADD COLUMN battery_kwh BIGINT NULL;
+
+-- Section cross-check: extras, damage approval, tyre/battery, EV charging, brokers, commissions, waitlist, enquiry details
+CREATE TABLE rental_extras (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  name VARCHAR(255) NOT NULL,
+  basis VARCHAR(64) NOT NULL,
+  amount DECIMAL(18,3) NOT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE contract_extras (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  contract_id BIGINT UNSIGNED NOT NULL,
+  extra_id BIGINT UNSIGNED NOT NULL,
+  quantity BIGINT NOT NULL,
+  basis VARCHAR(255) NULL,
+  amount DECIMAL(18,3) NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,contract_id) REFERENCES contracts(tenant_id,id),
+  FOREIGN KEY(tenant_id,extra_id) REFERENCES rental_extras(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE damage_items (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'reported',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  contract_id BIGINT UNSIGNED NOT NULL,
+  description TEXT NOT NULL,
+  estimate DECIMAL(18,3) NOT NULL,
+  liability DECIMAL(18,3) NOT NULL,
+  notes TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,contract_id) REFERENCES contracts(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE tyre_battery_records (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'recorded',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  vehicle_id BIGINT UNSIGNED NOT NULL,
+  item VARCHAR(64) NOT NULL,
+  action VARCHAR(64) NOT NULL,
+  serial_no VARCHAR(255) NULL,
+  done_on DATE NOT NULL,
+  odometer BIGINT NULL,
+  cost DECIMAL(18,3) NULL,
+  vendor_id BIGINT UNSIGNED NULL,
+  warranty_until DATE NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,vehicle_id) REFERENCES vehicles(tenant_id,id),
+  FOREIGN KEY(tenant_id,vendor_id) REFERENCES vendors(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE charging_sessions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'recorded',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  vehicle_id BIGINT UNSIGNED NOT NULL,
+  contract_id BIGINT UNSIGNED NULL,
+  charged_at DATETIME NOT NULL,
+  location VARCHAR(255) NOT NULL,
+  kwh DECIMAL(18,3) NOT NULL,
+  cost DECIMAL(18,3) NOT NULL,
+  battery_from BIGINT NULL,
+  battery_to BIGINT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,vehicle_id) REFERENCES vehicles(tenant_id,id),
+  FOREIGN KEY(tenant_id,contract_id) REFERENCES contracts(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE brokers (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  name VARCHAR(255) NOT NULL,
+  phone VARCHAR(255) NULL,
+  email VARCHAR(255) NULL,
+  commission_percent DECIMAL(18,3) NOT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE commissions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'pending',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  broker_id BIGINT UNSIGNED NOT NULL,
+  contract_id BIGINT UNSIGNED NOT NULL,
+  base_amount DECIMAL(18,3) NOT NULL,
+  amount DECIMAL(18,3) NOT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,broker_id) REFERENCES brokers(tenant_id,id),
+  FOREIGN KEY(tenant_id,contract_id) REFERENCES contracts(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE waitlist (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'waiting',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  group_id BIGINT UNSIGNED NOT NULL,
+  branch_id BIGINT UNSIGNED NOT NULL,
+  starts_at DATETIME NOT NULL,
+  ends_at DATETIME NOT NULL,
+  notes TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,customer_id) REFERENCES customers(tenant_id,id),
+  FOREIGN KEY(tenant_id,group_id) REFERENCES vehicle_groups(tenant_id,id),
+  FOREIGN KEY(tenant_id,branch_id) REFERENCES branches(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE reservations ADD COLUMN broker_id BIGINT UNSIGNED NULL;
+SET FOREIGN_KEY_CHECKS=0;
+ALTER TABLE reservations ADD CONSTRAINT fk_reservations_broker_id FOREIGN KEY(tenant_id,broker_id) REFERENCES brokers(tenant_id,id);
+SET FOREIGN_KEY_CHECKS=1;
+ALTER TABLE leads ADD COLUMN group_id BIGINT UNSIGNED NULL;
+SET FOREIGN_KEY_CHECKS=0;
+ALTER TABLE leads ADD CONSTRAINT fk_leads_group_id FOREIGN KEY(tenant_id,group_id) REFERENCES vehicle_groups(tenant_id,id);
+SET FOREIGN_KEY_CHECKS=1;
+ALTER TABLE leads ADD COLUMN service_type VARCHAR(64) NULL;
+ALTER TABLE leads ADD COLUMN pickup_date DATE NULL;
+ALTER TABLE leads ADD COLUMN pickup_branch_id BIGINT UNSIGNED NULL;
+SET FOREIGN_KEY_CHECKS=0;
+ALTER TABLE leads ADD CONSTRAINT fk_leads_pickup_branch_id FOREIGN KEY(tenant_id,pickup_branch_id) REFERENCES branches(tenant_id,id);
+SET FOREIGN_KEY_CHECKS=1;
+ALTER TABLE vehicle_exchanges ADD COLUMN upgrade_fee DECIMAL(18,3) NULL;
+
+-- Editable dropdown lists and document styles
+CREATE TABLE dropdown_options (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  list_name VARCHAR(64) NOT NULL,
+  value VARCHAR(255) NOT NULL,
+  hide VARCHAR(64) NOT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE document_templates (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  doc_type VARCHAR(64) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  style VARCHAR(64) NOT NULL,
+  colour VARCHAR(64) NOT NULL,
+  company_name VARCHAR(255) NULL,
+  company_details TEXT NULL,
+  intro TEXT NULL,
+  terms TEXT NULL,
+  payment_details TEXT NULL,
+  signature_label VARCHAR(255) NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Counter workflow: damage marking, keys, delivery proof, promo codes
+ALTER TABLE inspections ADD COLUMN keys_count INT UNSIGNED NULL, ADD COLUMN damage_zones TEXT NULL;
+ALTER TABLE vehicle_movements ADD COLUMN receiver_name VARCHAR(255) NULL;
+ALTER TABLE reservations ADD COLUMN promo_code VARCHAR(64) NULL;
+CREATE TABLE promo_codes (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  code VARCHAR(64) NOT NULL,
+  percent DECIMAL(14,3) NOT NULL,
+  valid_from DATE NOT NULL,
+  valid_to DATE NOT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  UNIQUE KEY promo_code(tenant_id,code),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- REST API access keys for every screen
+CREATE TABLE api_keys (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  label VARCHAR(100) NOT NULL,
+  key_hash CHAR(64) NOT NULL,
+  modules TEXT NOT NULL,
+  can_write INT NOT NULL DEFAULT 0,
+  active INT NOT NULL DEFAULT 1,
+  last_used_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY api_hash(key_hash),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE api_requests (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  key_id BIGINT UNSIGNED NOT NULL,
+  request_key VARCHAR(100) NOT NULL,
+  body_sha CHAR(64) NOT NULL,
+  response TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY api_once(key_id,request_key),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Cashier variance, petty cash, agent voucher
+ALTER TABLE cash_sessions ADD COLUMN expected_cash DECIMAL(14,3) NULL, ADD COLUMN variance VARCHAR(32) NULL;
+ALTER TABLE reservations ADD COLUMN voucher_no VARCHAR(64) NULL;
+CREATE TABLE cash_movements (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'draft',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  session_id BIGINT UNSIGNED NOT NULL,
+  kind VARCHAR(64) NOT NULL,
+  amount DECIMAL(14,3) NOT NULL,
+  reason VARCHAR(255) NOT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY session(tenant_id,session_id),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- Automobile screens matched to the live screen spec (27 Dec 2026)
+ALTER TABLE reservations ADD COLUMN transaction_date DATE NULL, ADD COLUMN extra_attributes TEXT NULL;
+ALTER TABLE inspections ADD COLUMN txn_date DATE NULL, ADD COLUMN txn_time VARCHAR(255) NULL, ADD COLUMN extra_km_charge DECIMAL(18,3) NULL, ADD COLUMN late_charge DECIMAL(18,3) NULL, ADD COLUMN fuel_charge DECIMAL(18,3) NULL, ADD COLUMN damage_details TEXT NULL;
+ALTER TABLE deposits ADD COLUMN settlement_date DATE NULL, ADD COLUMN settlement_mode VARCHAR(64) NULL, ADD COLUMN settlement_reference VARCHAR(255) NULL, ADD COLUMN settlement_notes TEXT NULL;
+UPDATE price_list_charges SET basis='Fixed' WHERE basis='Per rental';
+UPDATE price_list_charges SET basis='Per Day' WHERE basis='Per day';
+ALTER TABLE vehicles ADD COLUMN vehicle_name VARCHAR(255) NULL, ADD COLUMN vehicle_attributes TEXT NULL;
+ALTER TABLE customers ADD COLUMN code VARCHAR(255) NULL, ADD COLUMN title VARCHAR(64) NULL, ADD COLUMN first_name VARCHAR(255) NULL, ADD COLUMN middle_name VARCHAR(255) NULL, ADD COLUMN last_name VARCHAR(255) NULL, ADD COLUMN date_of_birth DATE NULL, ADD COLUMN gender VARCHAR(64) NULL, ADD COLUMN alternate_phone VARCHAR(255) NULL, ADD COLUMN alternate_email VARCHAR(255) NULL, ADD COLUMN legal_name VARCHAR(255) NULL, ADD COLUMN trade_name VARCHAR(255) NULL, ADD COLUMN company_display_name VARCHAR(255) NULL, ADD COLUMN social_links TEXT NULL;
+ALTER TABLE geographic_areas ADD COLUMN postal_codes TEXT NULL;
+ALTER TABLE mechanics ADD COLUMN employee_id BIGINT UNSIGNED NULL;
+ALTER TABLE drivers ADD COLUMN code VARCHAR(255) NULL;
+CREATE TABLE customer_addresses (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  address_type VARCHAR(64) NOT NULL,
+  line1 VARCHAR(255) NOT NULL,
+  line2 VARCHAR(255) NULL,
+  line3 VARCHAR(255) NULL,
+  city VARCHAR(255) NULL,
+  district VARCHAR(255) NULL,
+  state VARCHAR(255) NULL,
+  postal_code VARCHAR(255) NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,customer_id) REFERENCES customers(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE customer_feedback (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  vehicle_id BIGINT UNSIGNED NULL,
+  feedback_date DATE NOT NULL,
+  rating VARCHAR(64) NOT NULL,
+  comments TEXT NOT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,customer_id) REFERENCES customers(tenant_id,id),
+  FOREIGN KEY(tenant_id,vehicle_id) REFERENCES vehicles(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE customer_complaints (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'open',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  vehicle_id BIGINT UNSIGNED NULL,
+  complaint_date DATE NOT NULL,
+  complaint TEXT NOT NULL,
+  assigned_to VARCHAR(255) NULL,
+  resolution TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,customer_id) REFERENCES customers(tenant_id,id),
+  FOREIGN KEY(tenant_id,vehicle_id) REFERENCES vehicles(tenant_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE record_files (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  module VARCHAR(40) NOT NULL,
+  record_id BIGINT UNSIGNED NOT NULL,
+  file_name VARCHAR(80) NOT NULL,
+  original_name VARCHAR(120) NOT NULL,
+  mime VARCHAR(40) NOT NULL,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY by_record(tenant_id,module,record_id),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- Currencies, Arabic documents, agent/corporate and utilisation rates, barcode, transport and auction
+CREATE TABLE currencies (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  code VARCHAR(255) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  rate VARCHAR(255) NOT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE customers ADD COLUMN currency_code VARCHAR(255) NULL, ADD COLUMN rate_discount DECIMAL(18,3) NULL;
+ALTER TABLE brokers ADD COLUMN rate_discount DECIMAL(18,3) NULL;
+ALTER TABLE document_templates ADD COLUMN title_ar VARCHAR(255) NULL, ADD COLUMN intro_ar TEXT NULL, ADD COLUMN terms_ar TEXT NULL;
+ALTER TABLE price_adjustments ADD COLUMN min_utilisation BIGINT NULL;
+ALTER TABLE parts ADD COLUMN barcode VARCHAR(255) NULL;
+ALTER TABLE transfers ADD COLUMN transporter VARCHAR(255) NULL, ADD COLUMN transport_cost DECIMAL(18,3) NULL;
+ALTER TABLE disposals ADD COLUMN sale_method VARCHAR(64) NULL, ADD COLUMN auction_date DATE NULL;
+-- Foreign currency lock, branch tax, pooled billing, cheques, vehicle tenders
+ALTER TABLE branches ADD COLUMN tax_percent DECIMAL(6,3) NULL;
+ALTER TABLE customers ADD COLUMN parent_customer_id BIGINT UNSIGNED NULL;
+ALTER TABLE payments ADD COLUMN currency_code VARCHAR(8) NULL;
+ALTER TABLE payments ADD COLUMN currency_amount DECIMAL(18,3) NULL;
+ALTER TABLE invoices ADD COLUMN currency_code VARCHAR(8) NULL;
+ALTER TABLE invoices ADD COLUMN fx_rate VARCHAR(20) NULL;
+CREATE TABLE cheques (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'received',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  invoice_id BIGINT UNSIGNED NULL,
+  cheque_no VARCHAR(255) NOT NULL,
+  bank VARCHAR(255) NOT NULL,
+  cheque_date DATE NOT NULL,
+  amount DECIMAL(18,3) NOT NULL,
+  notes TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE vehicle_tenders (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'draft',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  title VARCHAR(255) NOT NULL,
+  group_id BIGINT UNSIGNED NOT NULL,
+  quantity BIGINT NOT NULL,
+  closing_date DATE NOT NULL,
+  specification TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE tender_bids (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'submitted',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  tender_id BIGINT UNSIGNED NOT NULL,
+  vendor_id BIGINT UNSIGNED NOT NULL,
+  make_model VARCHAR(255) NOT NULL,
+  unit_price DECIMAL(18,3) NOT NULL,
+  delivery_on DATE NOT NULL,
+  notes TEXT NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Online booking, kiosk, automation and price list currency. Apply once after 20261228_complete.sql.
+CREATE TABLE web_settings (tenant_id BIGINT UNSIGNED PRIMARY KEY,public_code CHAR(12) NOT NULL UNIQUE,booking_enabled TINYINT NOT NULL DEFAULT 0,kiosk_enabled TINYINT NOT NULL DEFAULT 0,message_connection_id BIGINT UNSIGNED NULL,tpl_pickup VARCHAR(190) NULL,tpl_return VARCHAR(190) NULL,tpl_invoice VARCHAR(190) NULL,FOREIGN KEY(tenant_id) REFERENCES tenants(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE web_attempts (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,tenant_id BIGINT UNSIGNED NOT NULL,bucket VARCHAR(20) NOT NULL,ip_hash CHAR(64) NOT NULL,created_at DATETIME NOT NULL,KEY web_attempts_find (tenant_id,bucket,ip_hash,created_at),FOREIGN KEY(tenant_id) REFERENCES tenants(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE automation_runs (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,tenant_id BIGINT UNSIGNED NOT NULL,ran_at DATETIME NOT NULL,summary TEXT NOT NULL,errors INT NOT NULL DEFAULT 0,KEY automation_recent (tenant_id,id),FOREIGN KEY(tenant_id) REFERENCES tenants(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE price_lists ADD COLUMN currency_code VARCHAR(3) NULL;
