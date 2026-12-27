@@ -1,0 +1,49 @@
+{
+  "label": "Document & expiry register",
+  "group": "Administration",
+  "roles": [
+    "operations",
+    "credit",
+    "sales",
+    "workshop",
+    "finance"
+  ],
+  "fields": {
+    "entity_kind": {
+      "type": "enum(customer,vehicle,contract,employee,supplier)",
+      "label": "Entity Kind",
+      "required": true
+    },
+    "reference": {
+      "type": "text",
+      "label": "Reference",
+      "required": true
+    },
+    "document_type": {
+      "type": "text",
+      "label": "Document Type",
+      "required": true
+    },
+    "secure_location": {
+      "type": "text",
+      "label": "Secure Location",
+      "required": true
+    },
+    "expires_on": {
+      "type": "date",
+      "label": "Expires On",
+      "required": false
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    }
+  },
+  "states": [
+    "active",
+    "expired"
+  ],
+  "initial": "active",
+  "transitions": {}
+}

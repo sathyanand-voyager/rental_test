@@ -1,0 +1,59 @@
+{
+  "label": "Online booking requests",
+  "group": "Rental",
+  "roles": [
+    "sales",
+    "operations"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": true
+    },
+    "group_id": {
+      "type": "ref(vehicle_groups)",
+      "label": "Group Id",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "starts_at": {
+      "type": "datetime",
+      "label": "Starts At",
+      "required": true
+    },
+    "ends_at": {
+      "type": "datetime",
+      "label": "Ends At",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    },
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicle Id",
+      "required": false
+    }
+  },
+  "states": [
+    "new",
+    "approved",
+    "rejected"
+  ],
+  "initial": "new",
+  "transitions": {
+    "approve": [
+      "new"
+    ],
+    "reject": [
+      "new"
+    ]
+  }
+}

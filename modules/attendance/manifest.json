@@ -1,0 +1,39 @@
+{
+  "label": "Staff attendance",
+  "group": "Administration",
+  "roles": [
+    "admin"
+  ],
+  "fields": {
+    "employee_id": {
+      "type": "ref(employees)",
+      "label": "Employee Id",
+      "required": true
+    },
+    "starts_at": {
+      "type": "datetime",
+      "label": "Starts At",
+      "required": true
+    },
+    "ends_at": {
+      "type": "datetime",
+      "label": "Ends At",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "approved"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "approve": [
+      "draft"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+-- Reference only; install consolidated schema.sql.
+CREATE TABLE fuel_logs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'draft',
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  vehicle_id BIGINT UNSIGNED NOT NULL,
+  vendor_id BIGINT UNSIGNED NULL,
+  recorded_on DATE NOT NULL,
+  odometer BIGINT NOT NULL,
+  litres DECIMAL(18,3) NOT NULL,
+  total_cost DECIMAL(18,3) NOT NULL,
+  reference VARCHAR(255) NOT NULL,
+  expense_id BIGINT UNSIGNED NULL,
+  UNIQUE KEY scoped_id(tenant_id,id),
+  KEY scope_status(tenant_id,status),
+  FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+  FOREIGN KEY(tenant_id,vehicle_id) REFERENCES vehicles(tenant_id,id),
+  FOREIGN KEY(tenant_id,vendor_id) REFERENCES vendors(tenant_id,id),
+  FOREIGN KEY(tenant_id,expense_id) REFERENCES expenses(tenant_id,id),
+  UNIQUE KEY fuel_ref(tenant_id,reference)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

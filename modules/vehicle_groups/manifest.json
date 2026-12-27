@@ -1,0 +1,60 @@
+{
+  "label": "Vehicle groups",
+  "group": "Fleet",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "category": {
+      "type": "text",
+      "label": "Category",
+      "required": true
+    },
+    "seats": {
+      "type": "int",
+      "label": "Seats",
+      "required": true
+    },
+    "daily_rate": {
+      "type": "decimal",
+      "label": "Daily Rate",
+      "required": true
+    },
+    "weekly_rate": {
+      "type": "decimal",
+      "label": "Weekly Rate",
+      "required": true
+    },
+    "monthly_rate": {
+      "type": "decimal",
+      "label": "Monthly Rate",
+      "required": true
+    },
+    "included_km": {
+      "type": "int",
+      "label": "Included Km",
+      "required": true
+    },
+    "excess_km_rate": {
+      "type": "decimal",
+      "label": "Excess Km Rate",
+      "required": true
+    },
+    "deposit": {
+      "type": "decimal",
+      "label": "Deposit",
+      "required": true
+    }
+  },
+  "states": [
+    "active",
+    "inactive"
+  ],
+  "initial": "active",
+  "transitions": {}
+}

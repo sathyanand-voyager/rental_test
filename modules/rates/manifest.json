@@ -1,0 +1,81 @@
+{
+  "label": "Rate cards & promotions",
+  "group": "Rental",
+  "roles": [
+    "sales",
+    "operations"
+  ],
+  "fields": {
+    "group_id": {
+      "type": "ref(vehicle_groups)",
+      "label": "Group Id",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": false
+    },
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": false
+    },
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "valid_from": {
+      "type": "date",
+      "label": "Valid From",
+      "required": true
+    },
+    "valid_to": {
+      "type": "date",
+      "label": "Valid To",
+      "required": true
+    },
+    "daily_rate": {
+      "type": "decimal",
+      "label": "Daily Rate",
+      "required": true
+    },
+    "weekly_rate": {
+      "type": "decimal",
+      "label": "Weekly Rate",
+      "required": true
+    },
+    "monthly_rate": {
+      "type": "decimal",
+      "label": "Monthly Rate",
+      "required": true
+    },
+    "included_km": {
+      "type": "int",
+      "label": "Included Km",
+      "required": true
+    },
+    "excess_km_rate": {
+      "type": "decimal",
+      "label": "Excess Km Rate",
+      "required": true
+    },
+    "deposit": {
+      "type": "decimal",
+      "label": "Deposit",
+      "required": true
+    },
+    "priority": {
+      "type": "int",
+      "label": "Priority",
+      "required": true
+    }
+  },
+  "states": [
+    "active",
+    "inactive"
+  ],
+  "initial": "active",
+  "transitions": {}
+}

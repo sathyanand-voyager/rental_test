@@ -1,0 +1,72 @@
+{
+  "label": "Supplier price quotations",
+  "group": "Procurement",
+  "roles": [
+    "workshop",
+    "finance"
+  ],
+  "fields": {
+    "vendor_id": {
+      "type": "ref(vendors)",
+      "label": "Vendors",
+      "required": true
+    },
+    "part_id": {
+      "type": "ref(parts)",
+      "label": "Parts",
+      "required": true
+    },
+    "unit_cost": {
+      "type": "decimal",
+      "label": "Net unit cost",
+      "required": true
+    },
+    "quantity": {
+      "type": "int",
+      "label": "Quantity",
+      "required": true
+    },
+    "valid_until": {
+      "type": "date",
+      "label": "Valid to",
+      "required": true
+    },
+    "delivery_on": {
+      "type": "date",
+      "label": "Expected delivery",
+      "required": true
+    },
+    "reference": {
+      "type": "text",
+      "label": "Vendor quote reference",
+      "required": true
+    },
+    "purchase_order_id": {
+      "type": "ref(purchase_orders)",
+      "label": "Generated draft PO",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "completed",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "complete": [
+      "approved"
+    ]
+  }
+}

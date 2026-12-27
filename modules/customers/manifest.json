@@ -1,0 +1,75 @@
+{
+  "label": "Customers & corporate accounts",
+  "group": "Customer & sales",
+  "roles": [
+    "sales",
+    "operations",
+    "credit"
+  ],
+  "fields": {
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "kind": {
+      "type": "enum(individual,corporate)",
+      "label": "Kind",
+      "required": true
+    },
+    "email": {
+      "type": "text",
+      "label": "Email",
+      "required": false
+    },
+    "phone": {
+      "type": "text",
+      "label": "Phone",
+      "required": false
+    },
+    "document_ref": {
+      "type": "text",
+      "label": "Document Ref",
+      "required": false
+    },
+    "document_expiry": {
+      "type": "date",
+      "label": "Document Expiry",
+      "required": false
+    },
+    "credit_limit": {
+      "type": "decimal",
+      "label": "Credit Limit",
+      "required": true
+    },
+    "payment_days": {
+      "type": "int",
+      "label": "Payment Days",
+      "required": true
+    },
+    "billing_address": {
+      "type": "long",
+      "label": "Billing Address",
+      "required": false
+    },
+    "portal_enabled": {
+      "label": "Portal enabled",
+      "type": "enum(no,yes)",
+      "required": false
+    }
+  },
+  "states": [
+    "active",
+    "hold",
+    "inactive"
+  ],
+  "initial": "active",
+  "transitions": {
+    "hold": [
+      "active"
+    ],
+    "release": [
+      "hold"
+    ]
+  }
+}

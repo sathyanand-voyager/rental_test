@@ -1,0 +1,69 @@
+{
+  "label": "Quotations",
+  "group": "Rental",
+  "roles": [
+    "sales",
+    "operations"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": true
+    },
+    "group_id": {
+      "type": "ref(vehicle_groups)",
+      "label": "Group Id",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "starts_at": {
+      "type": "datetime",
+      "label": "Starts At",
+      "required": true
+    },
+    "ends_at": {
+      "type": "datetime",
+      "label": "Ends At",
+      "required": true
+    },
+    "quoted_total": {
+      "type": "decimal",
+      "label": "Quoted Total",
+      "required": true
+    },
+    "valid_until": {
+      "type": "date",
+      "label": "Valid Until",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "sent",
+    "accepted",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "send": [
+      "draft"
+    ],
+    "accept": [
+      "sent"
+    ],
+    "reject": [
+      "draft",
+      "sent"
+    ]
+  }
+}

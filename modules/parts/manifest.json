@@ -1,0 +1,40 @@
+{
+  "label": "Spare parts catalogue",
+  "group": "Workshop",
+  "roles": [
+    "workshop"
+  ],
+  "fields": {
+    "sku": {
+      "type": "text",
+      "label": "Sku",
+      "required": true
+    },
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "unit_cost": {
+      "type": "decimal",
+      "label": "Unit Cost",
+      "required": true
+    },
+    "reorder_level": {
+      "type": "int",
+      "label": "Reorder Level",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    }
+  },
+  "states": [
+    "active",
+    "inactive"
+  ],
+  "initial": "active",
+  "transitions": {}
+}

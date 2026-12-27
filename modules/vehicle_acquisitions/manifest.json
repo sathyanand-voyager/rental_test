@@ -1,0 +1,118 @@
+{
+  "label": "Fleet acquisition workflow",
+  "group": "Fleet",
+  "roles": [
+    "operations",
+    "finance"
+  ],
+  "fields": {
+    "vendor_id": {
+      "type": "ref(vendors)",
+      "label": "Vehicle supplier",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Destination branch",
+      "required": true
+    },
+    "group_id": {
+      "type": "ref(vehicle_groups)",
+      "label": "Vehicle group",
+      "required": true
+    },
+    "vin": {
+      "type": "text",
+      "label": "VIN",
+      "required": true
+    },
+    "plate": {
+      "type": "text",
+      "label": "Registration plate",
+      "required": true
+    },
+    "make": {
+      "type": "text",
+      "label": "Make",
+      "required": true
+    },
+    "model": {
+      "type": "text",
+      "label": "Model",
+      "required": true
+    },
+    "model_year": {
+      "type": "int",
+      "label": "Model year",
+      "required": true
+    },
+    "odometer": {
+      "type": "int",
+      "label": "Odometer at delivery",
+      "required": true
+    },
+    "purchase_cost": {
+      "type": "decimal",
+      "label": "Acquisition cost",
+      "required": true
+    },
+    "purchase_date": {
+      "type": "date",
+      "label": "Acquisition date",
+      "required": true
+    },
+    "registration_expiry": {
+      "type": "date",
+      "label": "Registration expiry",
+      "required": true
+    },
+    "insurance_expiry": {
+      "type": "date",
+      "label": "Insurance expiry",
+      "required": true
+    },
+    "residual": {
+      "type": "decimal",
+      "label": "Residual value",
+      "required": true
+    },
+    "useful_months": {
+      "type": "int",
+      "label": "Useful life months",
+      "required": true
+    },
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Created vehicle",
+      "required": false
+    },
+    "asset_id": {
+      "type": "ref(fixed_assets)",
+      "label": "Draft fixed asset",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "completed",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "complete": [
+      "approved"
+    ],
+    "reject": [
+      "draft",
+      "submitted"
+    ]
+  }
+}

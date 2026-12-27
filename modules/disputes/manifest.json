@@ -1,0 +1,53 @@
+{
+  "label": "Invoice disputes",
+  "group": "Finance",
+  "roles": [
+    "credit",
+    "finance"
+  ],
+  "fields": {
+    "invoice_id": {
+      "type": "ref(invoices)",
+      "label": "Invoice Id",
+      "required": true
+    },
+    "reason": {
+      "type": "long",
+      "label": "Reason",
+      "required": true
+    },
+    "disputed_amount": {
+      "type": "decimal",
+      "label": "Disputed Amount",
+      "required": true
+    },
+    "resolution": {
+      "type": "long",
+      "label": "Resolution",
+      "required": false
+    },
+    "opened_on": {
+      "type": "date",
+      "label": "Opened On",
+      "required": true
+    }
+  },
+  "states": [
+    "open",
+    "review",
+    "resolved",
+    "rejected"
+  ],
+  "initial": "open",
+  "transitions": {
+    "review": [
+      "open"
+    ],
+    "resolve": [
+      "review"
+    ],
+    "reject": [
+      "review"
+    ]
+  }
+}

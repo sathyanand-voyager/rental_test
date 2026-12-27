@@ -1,0 +1,56 @@
+{
+  "label": "Temporary credit limit approvals",
+  "group": "Credit & collections",
+  "roles": [
+    "credit"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customers",
+      "required": true
+    },
+    "temporary_limit": {
+      "type": "decimal",
+      "label": "Total temporary credit cap",
+      "required": true
+    },
+    "valid_from": {
+      "type": "date",
+      "label": "From",
+      "required": true
+    },
+    "valid_to": {
+      "type": "date",
+      "label": "To",
+      "required": true
+    },
+    "reason": {
+      "type": "long",
+      "label": "Reason",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected",
+    "inactive"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "deactivate": [
+      "approved"
+    ]
+  }
+}

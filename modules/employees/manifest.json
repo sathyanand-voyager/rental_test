@@ -1,0 +1,49 @@
+{
+  "label": "Employee register",
+  "group": "Administration",
+  "roles": [
+    "admin"
+  ],
+  "fields": {
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "employee_no": {
+      "type": "text",
+      "label": "Employee No",
+      "required": true
+    },
+    "job_title": {
+      "type": "text",
+      "label": "Job Title",
+      "required": true
+    },
+    "joined_on": {
+      "type": "date",
+      "label": "Joined On",
+      "required": true
+    },
+    "email": {
+      "type": "text",
+      "label": "Email",
+      "required": false
+    }
+  },
+  "states": [
+    "active",
+    "inactive"
+  ],
+  "initial": "active",
+  "transitions": {
+    "deactivate": [
+      "active"
+    ]
+  }
+}

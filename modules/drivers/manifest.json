@@ -1,0 +1,50 @@
+{
+  "label": "Drivers & chauffeurs",
+  "group": "Customer & sales",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": false
+    },
+    "licence_no": {
+      "type": "text",
+      "label": "Licence No",
+      "required": true
+    },
+    "licence_expiry": {
+      "type": "date",
+      "label": "Licence Expiry",
+      "required": true
+    },
+    "phone": {
+      "type": "text",
+      "label": "Phone",
+      "required": false
+    },
+    "employee_ref": {
+      "type": "text",
+      "label": "Employee Ref",
+      "required": false
+    },
+    "employee_id": {
+      "label": "Employee",
+      "type": "ref(employees)",
+      "required": false
+    }
+  },
+  "states": [
+    "active",
+    "inactive"
+  ],
+  "initial": "active",
+  "transitions": {}
+}

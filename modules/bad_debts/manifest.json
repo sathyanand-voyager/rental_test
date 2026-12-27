@@ -1,0 +1,52 @@
+{
+  "label": "Bad debt write-offs",
+  "group": "Finance",
+  "roles": [
+    "finance",
+    "credit"
+  ],
+  "fields": {
+    "invoice_id": {
+      "type": "ref(invoices)",
+      "label": "Invoices",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Gross write-off",
+      "required": true
+    },
+    "posting_on": {
+      "type": "date",
+      "label": "Posting date",
+      "required": true
+    },
+    "reason": {
+      "type": "long",
+      "label": "Approval evidence",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "posted",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "post": [
+      "approved"
+    ]
+  }
+}

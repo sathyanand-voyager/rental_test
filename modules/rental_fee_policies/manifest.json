@@ -1,0 +1,54 @@
+{
+  "label": "Rental fee rules",
+  "group": "Rental",
+  "roles": [
+    "sales",
+    "operations"
+  ],
+  "fields": {
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branches",
+      "required": true
+    },
+    "group_id": {
+      "type": "ref(vehicle_groups)",
+      "label": "Vehicle Groups",
+      "required": true
+    },
+    "grace_minutes": {
+      "type": "int",
+      "label": "Late grace minutes",
+      "required": true
+    },
+    "late_hourly": {
+      "type": "decimal",
+      "label": "Charge per commenced late hour",
+      "required": true
+    },
+    "fuel_percent_rate": {
+      "type": "decimal",
+      "label": "Charge per missing fuel percentage point",
+      "required": true
+    },
+    "name": {
+      "type": "text",
+      "label": "Policy name",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "approved",
+    "inactive"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "approve": [
+      "draft"
+    ],
+    "deactivate": [
+      "approved"
+    ]
+  }
+}

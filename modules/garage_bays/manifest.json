@@ -1,0 +1,34 @@
+{
+  "label": "Workshop bays",
+  "group": "Workshop",
+  "roles": [
+    "workshop"
+  ],
+  "fields": {
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch",
+      "required": true
+    },
+    "name": {
+      "type": "text",
+      "label": "Bay name",
+      "required": true
+    },
+    "kind": {
+      "type": "enum(service,repair,inspection,bodyshop)",
+      "label": "Bay type",
+      "required": true
+    }
+  },
+  "states": [
+    "active",
+    "inactive"
+  ],
+  "initial": "active",
+  "transitions": {
+    "deactivate": [
+      "active"
+    ]
+  }
+}

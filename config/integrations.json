@@ -1,0 +1,196 @@
+{
+  "payments": {
+    "create_payment": {
+      "invoice_id": "id",
+      "amount": "money",
+      "currency": "currency"
+    },
+    "authorize_deposit": {
+      "contract_id": "id",
+      "amount": "money",
+      "currency": "currency"
+    },
+    "capture": {
+      "provider_reference": "ref",
+      "amount": "money",
+      "currency": "currency"
+    },
+    "refund": {
+      "provider_reference": "ref",
+      "amount": "money",
+      "currency": "currency"
+    },
+    "status": {
+      "provider_reference": "ref"
+    },
+    "payment_link": {
+      "invoice_id": "id",
+      "amount": "money",
+      "currency": "currency"
+    }
+  },
+  "banking": {
+    "statement": {
+      "account_ref": "ref",
+      "from": "date",
+      "to": "date"
+    },
+    "settlements": {
+      "from": "date",
+      "to": "date"
+    }
+  },
+  "accounting": {
+    "invoice_export": {
+      "invoice_id": "id"
+    },
+    "journal_export": {
+      "journal_id": "id"
+    },
+    "customer_sync": {
+      "customer_id": "id"
+    },
+    "supplier_bill_export": {
+      "supplier_bill_id": "id"
+    }
+  },
+  "telematics": {
+    "position": {
+      "vehicle_id": "id"
+    },
+    "odometer": {
+      "vehicle_id": "id"
+    },
+    "trip_history": {
+      "vehicle_id": "id",
+      "from": "date",
+      "to": "date"
+    },
+    "geofence_sync": {
+      "vehicle_id": "id",
+      "geofence_ref": "ref"
+    }
+  },
+  "messaging": {
+    "send_template": {
+      "customer_id": "id",
+      "template_ref": "ref",
+      "reference": "ref"
+    },
+    "delivery_status": {
+      "provider_reference": "ref"
+    }
+  },
+  "maps": {
+    "route": {
+      "origin_ref": "ref",
+      "destination_ref": "ref"
+    },
+    "distance_matrix": {
+      "route_ref": "ref"
+    }
+  },
+  "traffic": {
+    "fine_lookup": {
+      "vehicle_id": "id",
+      "from": "date",
+      "to": "date"
+    },
+    "fine_payment_status": {
+      "provider_reference": "ref"
+    }
+  },
+  "registration": {
+    "verify": {
+      "vehicle_id": "id"
+    },
+    "renewal_status": {
+      "vehicle_id": "id"
+    }
+  },
+  "insurance": {
+    "policy_status": {
+      "vehicle_id": "id",
+      "policy_ref": "ref"
+    },
+    "claim_submit": {
+      "claim_id": "id"
+    },
+    "claim_status": {
+      "provider_reference": "ref"
+    }
+  },
+  "signature": {
+    "envelope_create": {
+      "contract_id": "id",
+      "document_ref": "ref"
+    },
+    "envelope_status": {
+      "provider_reference": "ref"
+    }
+  },
+  "booking": {
+    "availability_publish": {
+      "branch_id": "id",
+      "group_id": "id",
+      "from": "date",
+      "to": "date"
+    },
+    "rate_publish": {
+      "rate_id": "id"
+    },
+    "reservation_status": {
+      "reservation_id": "id"
+    }
+  },
+  "analytics": {
+    "dataset_refresh": {
+      "dataset_ref": "ref"
+    }
+  },
+  "identity": {
+    "account_verify": {
+      "customer_id": "id"
+    }
+  },
+  "document": {
+    "ocr_request": {
+      "document_id": "id"
+    },
+    "document_status": {
+      "provider_reference": "ref"
+    }
+  },
+  "damage": {
+    "assessment_request": {
+      "inspection_id": "id"
+    },
+    "assessment_status": {
+      "provider_reference": "ref"
+    }
+  },
+  "key_access": {
+    "access_request": {
+      "contract_id": "id",
+      "vehicle_id": "id"
+    },
+    "access_revoke": {
+      "provider_reference": "ref"
+    }
+  },
+  "roadside": {
+    "assistance_request": {
+      "incident_id": "id"
+    },
+    "assistance_status": {
+      "provider_reference": "ref"
+    }
+  },
+  "payroll": {
+    "attendance_export": {
+      "employee_id": "id",
+      "from": "date",
+      "to": "date"
+    }
+  }
+}

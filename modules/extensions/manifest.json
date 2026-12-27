@@ -1,0 +1,47 @@
+{
+  "label": "Rental extension requests",
+  "group": "Rental",
+  "roles": [
+    "operations",
+    "credit"
+  ],
+  "fields": {
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Contract Id",
+      "required": true
+    },
+    "new_end": {
+      "type": "datetime",
+      "label": "New End",
+      "required": true
+    },
+    "reason": {
+      "type": "long",
+      "label": "Reason",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected",
+    "completed"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "complete": [
+      "approved"
+    ]
+  }
+}

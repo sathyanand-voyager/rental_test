@@ -1,0 +1,6 @@
+# Copy integration.env.example to integration.env and add secure deployment values before use.
+# docker compose -f compose.yaml -f compose.integration.example.yaml up -d
+services:
+  php:
+    env_file:
+      - integration.env

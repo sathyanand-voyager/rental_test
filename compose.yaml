@@ -1,0 +1,32 @@
+# Disposable developer sandbox, bound only to localhost. Never use real customer data here.
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: mobility
+      MYSQL_USER: mobility_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - mobility_db:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  php:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      ARTIFY_DB_DSN: mysql:host=mysql;dbname=mobility;charset=utf8mb4
+      ARTIFY_DB_USER: mobility_app
+      ARTIFY_DB_PASS: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+      APP_ALLOW_HTTP: "1"
+      APP_TIMEZONE: Asia/Bahrain
+volumes:
+  mobility_db:

@@ -1,0 +1,54 @@
+{
+  "label": "Fleet disposal & sales",
+  "group": "Fleet",
+  "roles": [
+    "operations",
+    "finance"
+  ],
+  "fields": {
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicle Id",
+      "required": true
+    },
+    "buyer": {
+      "type": "text",
+      "label": "Buyer",
+      "required": true
+    },
+    "expected_value": {
+      "type": "decimal",
+      "label": "Expected Value",
+      "required": true
+    },
+    "sale_value": {
+      "type": "decimal",
+      "label": "Sale Value",
+      "required": false
+    },
+    "sale_date": {
+      "type": "date",
+      "label": "Sale Date",
+      "required": false
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "approved",
+    "sold"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "approve": [
+      "draft"
+    ],
+    "sell": [
+      "approved"
+    ]
+  }
+}

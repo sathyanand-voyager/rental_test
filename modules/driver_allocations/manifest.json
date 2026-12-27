@@ -1,0 +1,34 @@
+{
+  "label": "Automatic chauffeur allocation",
+  "group": "Transportation",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "trip_id": {
+      "type": "ref(trips)",
+      "label": "Trips",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Allocation notes",
+      "required": false
+    },
+    "selected_driver_id": {
+      "type": "ref(drivers)",
+      "label": "Selected driver",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "completed"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "complete": [
+      "draft"
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "label": "Vehicle register",
+  "group": "Fleet",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "group_id": {
+      "type": "ref(vehicle_groups)",
+      "label": "Group Id",
+      "required": true
+    },
+    "vin": {
+      "type": "text",
+      "label": "Vin",
+      "required": true
+    },
+    "plate": {
+      "type": "text",
+      "label": "Plate",
+      "required": true
+    },
+    "make": {
+      "type": "text",
+      "label": "Make",
+      "required": true
+    },
+    "model": {
+      "type": "text",
+      "label": "Model",
+      "required": true
+    },
+    "model_year": {
+      "type": "int",
+      "label": "Model Year",
+      "required": true
+    },
+    "odometer": {
+      "type": "int",
+      "label": "Odometer",
+      "required": true
+    },
+    "purchase_cost": {
+      "type": "decimal",
+      "label": "Purchase Cost",
+      "required": true
+    },
+    "purchase_date": {
+      "type": "date",
+      "label": "Purchase Date",
+      "required": true
+    },
+    "registration_expiry": {
+      "type": "date",
+      "label": "Registration Expiry",
+      "required": true
+    },
+    "insurance_expiry": {
+      "type": "date",
+      "label": "Insurance Expiry",
+      "required": true
+    },
+    "service_due_date": {
+      "type": "date",
+      "label": "Service Due Date",
+      "required": false
+    },
+    "service_due_km": {
+      "type": "int",
+      "label": "Service Due Km",
+      "required": false
+    }
+  },
+  "states": [
+    "available",
+    "reserved",
+    "on_rent",
+    "maintenance",
+    "retired"
+  ],
+  "initial": "available",
+  "transitions": {
+    "retire": [
+      "available"
+    ]
+  }
+}

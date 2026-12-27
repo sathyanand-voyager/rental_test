@@ -1,0 +1,29 @@
+{
+  "label": "Chart of accounts",
+  "group": "Accounting",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "code": {
+      "type": "text",
+      "label": "Code",
+      "required": true
+    },
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "account_class": {
+      "type": "enum(asset,liability,equity,revenue,expense)",
+      "label": "Account Class",
+      "required": true
+    }
+  },
+  "states": [
+    "active"
+  ],
+  "initial": "active",
+  "transitions": {}
+}

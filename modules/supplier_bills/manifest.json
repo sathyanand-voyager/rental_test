@@ -1,0 +1,69 @@
+{
+  "label": "Supplier bills & payables",
+  "group": "Accounting",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "vendor_id": {
+      "type": "ref(vendors)",
+      "label": "Vendor Id",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "purchase_order_id": {
+      "type": "ref(purchase_orders)",
+      "label": "Purchase Order Id",
+      "required": false
+    },
+    "supplier_reference": {
+      "type": "text",
+      "label": "Supplier Reference",
+      "required": true
+    },
+    "subtotal": {
+      "type": "decimal",
+      "label": "Subtotal",
+      "required": true
+    },
+    "tax_percent": {
+      "type": "decimal",
+      "label": "Tax Percent",
+      "required": true
+    },
+    "issued_on": {
+      "type": "date",
+      "label": "Issued On",
+      "required": true
+    },
+    "due_on": {
+      "type": "date",
+      "label": "Due On",
+      "required": true
+    },
+    "description": {
+      "type": "long",
+      "label": "Description",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "posted",
+    "paid",
+    "void"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ],
+    "void": [
+      "draft"
+    ]
+  }
+}

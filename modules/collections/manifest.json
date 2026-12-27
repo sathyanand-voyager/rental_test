@@ -1,0 +1,67 @@
+{
+  "label": "Collection cases & promises",
+  "group": "Finance",
+  "roles": [
+    "credit",
+    "finance"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": true
+    },
+    "invoice_id": {
+      "type": "ref(invoices)",
+      "label": "Invoice Id",
+      "required": true
+    },
+    "owner": {
+      "type": "text",
+      "label": "Owner",
+      "required": true
+    },
+    "next_follow_up": {
+      "type": "date",
+      "label": "Next Follow Up",
+      "required": true
+    },
+    "promise_date": {
+      "type": "date",
+      "label": "Promise Date",
+      "required": false
+    },
+    "promise_amount": {
+      "type": "decimal",
+      "label": "Promise Amount",
+      "required": false
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": true
+    }
+  },
+  "states": [
+    "open",
+    "promised",
+    "escalated",
+    "resolved"
+  ],
+  "initial": "open",
+  "transitions": {
+    "promise": [
+      "open",
+      "escalated"
+    ],
+    "escalate": [
+      "open",
+      "promised"
+    ],
+    "resolve": [
+      "open",
+      "promised",
+      "escalated"
+    ]
+  }
+}

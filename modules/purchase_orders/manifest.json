@@ -1,0 +1,69 @@
+{
+  "label": "Purchase orders",
+  "group": "Procurement",
+  "roles": [
+    "workshop",
+    "operations",
+    "finance"
+  ],
+  "fields": {
+    "vendor_id": {
+      "type": "ref(vendors)",
+      "label": "Vendor Id",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "part_id": {
+      "type": "ref(parts)",
+      "label": "Part Id",
+      "required": false
+    },
+    "description": {
+      "type": "long",
+      "label": "Description",
+      "required": true
+    },
+    "quantity": {
+      "type": "int",
+      "label": "Quantity",
+      "required": true
+    },
+    "unit_cost": {
+      "type": "decimal",
+      "label": "Unit Cost",
+      "required": true
+    },
+    "expected_on": {
+      "type": "date",
+      "label": "Expected On",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "received",
+    "cancelled"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "receive": [
+      "approved"
+    ],
+    "cancel": [
+      "draft",
+      "submitted"
+    ]
+  }
+}

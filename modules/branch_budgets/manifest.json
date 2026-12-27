@@ -1,0 +1,52 @@
+{
+  "label": "Branch operating expense budgets",
+  "group": "Finance",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branches",
+      "required": true
+    },
+    "category": {
+      "type": "enum(fuel,repair,insurance,registration,other)",
+      "label": "Operating category",
+      "required": true
+    },
+    "starts_on": {
+      "type": "date",
+      "label": "Start date",
+      "required": true
+    },
+    "ends_on": {
+      "type": "date",
+      "label": "End date",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Budget amount",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ]
+  }
+}

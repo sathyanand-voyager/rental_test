@@ -1,0 +1,44 @@
+{
+  "label": "Supplier payments",
+  "group": "Accounting",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "supplier_bill_id": {
+      "type": "ref(supplier_bills)",
+      "label": "Supplier Bill Id",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Amount",
+      "required": true
+    },
+    "method": {
+      "type": "enum(cash,bank,card,other)",
+      "label": "Method",
+      "required": true
+    },
+    "reference": {
+      "type": "text",
+      "label": "Reference",
+      "required": true
+    },
+    "paid_on": {
+      "type": "date",
+      "label": "Paid On",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "posted"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ]
+  }
+}

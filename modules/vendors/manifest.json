@@ -1,0 +1,42 @@
+{
+  "label": "Suppliers & service providers",
+  "group": "Procurement",
+  "roles": [
+    "workshop",
+    "operations",
+    "finance"
+  ],
+  "fields": {
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "kind": {
+      "type": "enum(dealer,garage,parts,insurance,fuel,other)",
+      "label": "Kind",
+      "required": true
+    },
+    "email": {
+      "type": "text",
+      "label": "Email",
+      "required": false
+    },
+    "phone": {
+      "type": "text",
+      "label": "Phone",
+      "required": false
+    },
+    "payment_days": {
+      "type": "int",
+      "label": "Payment Days",
+      "required": true
+    }
+  },
+  "states": [
+    "active",
+    "inactive"
+  ],
+  "initial": "active",
+  "transitions": {}
+}

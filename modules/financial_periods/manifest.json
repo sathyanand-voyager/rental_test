@@ -1,0 +1,34 @@
+{
+  "label": "Financial periods",
+  "group": "Accounting",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "starts_on": {
+      "type": "date",
+      "label": "Starts On",
+      "required": true
+    },
+    "ends_on": {
+      "type": "date",
+      "label": "Ends On",
+      "required": true
+    }
+  },
+  "states": [
+    "open",
+    "closed"
+  ],
+  "initial": "open",
+  "transitions": {
+    "close": [
+      "open"
+    ]
+  }
+}

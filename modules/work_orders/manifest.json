@@ -1,0 +1,87 @@
+{
+  "label": "Garage job cards & maintenance",
+  "group": "Workshop",
+  "roles": [
+    "workshop"
+  ],
+  "fields": {
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicle Id",
+      "required": true
+    },
+    "vendor_id": {
+      "type": "ref(vendors)",
+      "label": "Vendor Id",
+      "required": false
+    },
+    "kind": {
+      "type": "enum(preventive,repair,damage,inspection)",
+      "label": "Kind",
+      "required": true
+    },
+    "description": {
+      "type": "long",
+      "label": "Description",
+      "required": true
+    },
+    "estimated_cost": {
+      "type": "decimal",
+      "label": "Estimated Cost",
+      "required": true
+    },
+    "actual_cost": {
+      "type": "decimal",
+      "label": "Actual Cost",
+      "required": false
+    },
+    "scheduled_on": {
+      "type": "date",
+      "label": "Scheduled On",
+      "required": true
+    },
+    "completed_on": {
+      "type": "date",
+      "label": "Completed On",
+      "required": false
+    },
+    "next_service_date": {
+      "type": "date",
+      "label": "Next Service Date",
+      "required": false
+    },
+    "next_service_km": {
+      "type": "int",
+      "label": "Next Service Km",
+      "required": false
+    },
+    "technician": {
+      "type": "text",
+      "label": "Technician",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "approved",
+    "in_progress",
+    "completed",
+    "cancelled"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "approve": [
+      "draft"
+    ],
+    "start": [
+      "approved"
+    ],
+    "complete": [
+      "in_progress"
+    ],
+    "cancel": [
+      "draft",
+      "approved"
+    ]
+  }
+}

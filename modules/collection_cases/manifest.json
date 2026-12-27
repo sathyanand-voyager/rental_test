@@ -1,0 +1,62 @@
+{
+  "label": "Collections legal referral",
+  "group": "Credit & collections",
+  "roles": [
+    "credit",
+    "finance"
+  ],
+  "fields": {
+    "collection_id": {
+      "type": "ref(collections)",
+      "label": "Collections",
+      "required": true
+    },
+    "reference": {
+      "type": "text",
+      "label": "Case reference",
+      "required": true
+    },
+    "owner": {
+      "type": "text",
+      "label": "Assigned case officer",
+      "required": true
+    },
+    "next_review_on": {
+      "type": "date",
+      "label": "Next review",
+      "required": true
+    },
+    "reason": {
+      "type": "long",
+      "label": "Referral evidence",
+      "required": true
+    },
+    "resolution": {
+      "type": "long",
+      "label": "Resolution",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "resolved",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "resolve": [
+      "approved"
+    ]
+  }
+}

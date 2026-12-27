@@ -1,0 +1,47 @@
+{
+  "label": "Agreement additional drivers",
+  "group": "Rental",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Contract Id",
+      "required": true
+    },
+    "driver_id": {
+      "type": "ref(drivers)",
+      "label": "Driver Id",
+      "required": true
+    },
+    "fee": {
+      "type": "decimal",
+      "label": "Fee",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "approved",
+    "active",
+    "removed"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "approve": [
+      "draft"
+    ],
+    "activate": [
+      "approved"
+    ],
+    "remove": [
+      "active"
+    ]
+  }
+}

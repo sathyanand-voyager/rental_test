@@ -1,0 +1,58 @@
+{
+  "label": "Demand-based pricing policies",
+  "group": "Rental",
+  "roles": [
+    "sales"
+  ],
+  "fields": {
+    "group_id": {
+      "type": "ref(vehicle_groups)",
+      "label": "Vehicle group",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch",
+      "required": true
+    },
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "low_threshold": {
+      "type": "int",
+      "label": "Low occupancy (%)",
+      "required": true
+    },
+    "high_threshold": {
+      "type": "int",
+      "label": "High occupancy (%)",
+      "required": true
+    },
+    "discount_percent": {
+      "type": "decimal",
+      "label": "Low demand discount (%)",
+      "required": true
+    },
+    "uplift_percent": {
+      "type": "decimal",
+      "label": "High demand uplift (%)",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "approved",
+    "inactive"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "approve": [
+      "draft"
+    ],
+    "deactivate": [
+      "approved"
+    ]
+  }
+}

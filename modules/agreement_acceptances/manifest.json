@@ -1,0 +1,45 @@
+{
+  "label": "Paperless agreement acceptance",
+  "group": "Rental",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Contracts",
+      "required": true
+    },
+    "terms": {
+      "type": "long",
+      "label": "Contract terms and consent disclosure",
+      "required": true
+    },
+    "snapshot_hash": {
+      "type": "text",
+      "label": "Immutable displayed snapshot hash",
+      "required": false
+    },
+    "snapshot_payload": {
+      "type": "long",
+      "label": "Archived displayed terms snapshot",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "sent",
+    "accepted",
+    "cancelled"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "send": [
+      "draft"
+    ],
+    "cancel": [
+      "draft",
+      "sent"
+    ]
+  }
+}

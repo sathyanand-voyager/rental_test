@@ -1,0 +1,124 @@
+{
+  "label": "Lease and subscription quotations",
+  "group": "Rental",
+  "roles": [
+    "sales",
+    "operations"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer",
+      "required": true
+    },
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicle",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch",
+      "required": true
+    },
+    "kind": {
+      "type": "enum(lease,subscription)",
+      "label": "Agreement type",
+      "required": true
+    },
+    "starts_on": {
+      "type": "date",
+      "label": "First billing day (first of month)",
+      "required": true
+    },
+    "months": {
+      "type": "int",
+      "label": "Term (months)",
+      "required": true
+    },
+    "vehicle_cost": {
+      "type": "decimal",
+      "label": "Vehicle cost",
+      "required": true
+    },
+    "residual_value": {
+      "type": "decimal",
+      "label": "Residual value",
+      "required": true
+    },
+    "annual_rate": {
+      "type": "decimal",
+      "label": "Annual financing rate (%)",
+      "required": true
+    },
+    "monthly_service": {
+      "type": "decimal",
+      "label": "Monthly service cost",
+      "required": true
+    },
+    "markup_percent": {
+      "type": "decimal",
+      "label": "Margin markup (%)",
+      "required": true
+    },
+    "deposit_required": {
+      "type": "decimal",
+      "label": "Deposit",
+      "required": true
+    },
+    "monthly_km": {
+      "type": "int",
+      "label": "Included km per month",
+      "required": true
+    },
+    "excess_km_rate": {
+      "type": "decimal",
+      "label": "Excess kilometre fee",
+      "required": true
+    },
+    "valid_until": {
+      "type": "date",
+      "label": "Valid until",
+      "required": true
+    },
+    "monthly_quote": {
+      "type": "decimal",
+      "label": "Calculated monthly quotation",
+      "required": false
+    },
+    "total_quote": {
+      "type": "decimal",
+      "label": "Calculated term total",
+      "required": false
+    },
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Created agreement",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "accepted",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "accept": [
+      "approved"
+    ],
+    "reject": [
+      "draft",
+      "submitted",
+      "approved"
+    ]
+  }
+}

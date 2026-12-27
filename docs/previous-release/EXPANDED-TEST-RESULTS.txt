@@ -1,0 +1,65 @@
+7.4.33
+Parsed 84 PHP files
+
+Pure unit tests passed. Database integration tests still required.
+
+PASS: Tenant-scoped reads (Record not found in this company.)
+PASS: Finance role required (Permission denied.)
+PASS: Overlapping vehicle reservation blocked (Vehicle has a conflicting booking, agreement or trip.)
+PASS: Reservation checkout generates agreement
+PASS: Deposit hold gate (Required deposit not held.)
+PASS: Activation changes fleet status
+PASS: Final invoice includes rental, excess kilometres and configured tax
+PASS: Maker-checker approval (Maker and approver must differ.)
+PASS: Credit + deposit + receipt settle invoice
+PASS: Invoice balance zero
+PASS: Remainder deposit refund recorded
+PASS: Supplier bill and payment reconcile
+PASS: All journal postings balance
+PASS: Ledger report reads actual accounts
+PASS: Repeat posting rejected (Transition not permitted.)
+PASS: Overlapping financial periods blocked (Accounting periods cannot overlap.)
+PASS: Rejected actions leave journal count unchanged
+PASS: Credit approval changes customer limit
+PASS: Customer booking request becomes confirmed reservation
+PASS: Depreciation posts a balanced journal
+PASS: All expanded journal postings balance
+PASS: 14-day fleet plan
+PASS: Receivables schedule buckets
+PASS: PHP domain integration (SQLite, single process; not MySQL/concurrency).
+PASS: Yield policy maker-checker (Maker and approver must differ.)
+PASS: Demand rule applies discount to base tariff
+PASS: Fleet recommends eligible vehicle
+PASS: Lease quotation calculated on server
+PASS: Accepted lease creates linked recurring draft agreement
+PASS: Approved renewal updates recurring period rate
+PASS: Workshop appointment overlap blocked (Bay or work order already reserved.)
+PASS: Loyalty earn and redeem balance
+PASS: Customer statement generated from accounting records
+PASS: Allowlisted custom report
+PASS: Unknown custom report field refused (Select permitted columns only.)
+PASS: Variance report portable date cutoff
+PASS: Integration tenant isolation (Connection not found.)
+PASS: Mock transport claimed job
+PASS: Mock response acknowledged
+PASS: Webhook invalid signature rejected (Invalid webhook signature.)
+PASS: Verified booking webhook stored
+PASS: Webhook replay idempotent
+PASS: Webhook review creates booking workflow record
+PASS: Expanded workflows and integration hub database tests (mock transport only).
+PASS: Future reservation event queued by route
+PASS: Automatic routing idempotent
+PASS: Routed job acknowledged
+PASS: Bridge fetch scoped to routed reservation
+PASS: Bridge fetch refuses unrelated record (Entity not authorized for this request.)
+PASS: Fleet acquisition creates vehicle and linked draft asset
+PASS: Service call creates linked repair work order
+PASS: Event routing, authorized bridge reads, fleet acquisition and roadside workflow.
+PASS: Monthly billing generates one recurring invoice
+PASS: Monthly billing is idempotent
+PASS: Approved upgrade changes future recurring price only
+PASS: Approved downgrade changes future recurring price only
+PASS: Exclusive end prevents an extra monthly invoice after termination
+PASS: Monthly billing, upgrades, downgrades and early termination cycle boundary.
+
+Screen renders: 210 passed; zero render failures. Synthetic fixture acceptance: all 60 registered modules populated. No live provider or MySQL browser test.

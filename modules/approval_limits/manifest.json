@@ -1,0 +1,46 @@
+{
+  "label": "User transaction approval limits",
+  "group": "Administration",
+  "roles": [
+    "admin"
+  ],
+  "fields": {
+    "user_id": {
+      "type": "int",
+      "label": "Company user ID",
+      "required": true
+    },
+    "module_name": {
+      "type": "text",
+      "label": "Registered module key",
+      "required": true
+    },
+    "maximum_amount": {
+      "type": "decimal",
+      "label": "Maximum single approval amount",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected",
+    "inactive"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "deactivate": [
+      "approved"
+    ]
+  }
+}

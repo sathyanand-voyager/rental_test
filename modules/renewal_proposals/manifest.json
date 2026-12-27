@@ -1,0 +1,59 @@
+{
+  "label": "Recurring agreement renewal proposals",
+  "group": "Rental",
+  "roles": [
+    "operations",
+    "sales"
+  ],
+  "fields": {
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Contracts",
+      "required": true
+    },
+    "current_end": {
+      "type": "date",
+      "label": "Current exclusive end",
+      "required": true
+    },
+    "proposed_end": {
+      "type": "date",
+      "label": "Proposed exclusive end",
+      "required": true
+    },
+    "monthly_rate": {
+      "type": "decimal",
+      "label": "Proposed monthly rate",
+      "required": true
+    },
+    "valid_until": {
+      "type": "date",
+      "label": "Response deadline",
+      "required": true
+    },
+    "amendment_id": {
+      "type": "ref(lease_amendments)",
+      "label": "Generated amendment",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "sent",
+    "accepted",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "send": [
+      "draft"
+    ],
+    "accept": [
+      "sent"
+    ],
+    "reject": [
+      "draft",
+      "sent"
+    ]
+  }
+}

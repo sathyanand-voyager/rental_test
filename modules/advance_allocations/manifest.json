@@ -1,0 +1,39 @@
+{
+  "label": "Advance receipt allocations",
+  "group": "Finance",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "receipt_id": {
+      "type": "ref(advance_receipts)",
+      "label": "Advance Receipts",
+      "required": true
+    },
+    "invoice_id": {
+      "type": "ref(invoices)",
+      "label": "Invoices",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Amount to apply",
+      "required": true
+    },
+    "allocated_on": {
+      "type": "date",
+      "label": "Allocation date",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "posted"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ]
+  }
+}

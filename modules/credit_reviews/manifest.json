@@ -1,0 +1,57 @@
+{
+  "label": "Credit applications & approvals",
+  "group": "Finance",
+  "roles": [
+    "credit"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": true
+    },
+    "requested_limit": {
+      "type": "decimal",
+      "label": "Requested Limit",
+      "required": true
+    },
+    "payment_days": {
+      "type": "int",
+      "label": "Payment Days",
+      "required": true
+    },
+    "risk": {
+      "type": "enum(low,medium,high)",
+      "label": "Risk",
+      "required": true
+    },
+    "reason": {
+      "type": "long",
+      "label": "Reason",
+      "required": true
+    },
+    "review_date": {
+      "type": "date",
+      "label": "Review Date",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ]
+  }
+}

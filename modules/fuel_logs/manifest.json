@@ -1,0 +1,60 @@
+{
+  "label": "Fleet fuel consumption records",
+  "group": "Fleet",
+  "roles": [
+    "operations",
+    "workshop"
+  ],
+  "fields": {
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicles",
+      "required": true
+    },
+    "vendor_id": {
+      "type": "ref(vendors)",
+      "label": "Fuel supplier",
+      "required": false
+    },
+    "recorded_on": {
+      "type": "date",
+      "label": "Fuel date",
+      "required": true
+    },
+    "odometer": {
+      "type": "int",
+      "label": "Odometer",
+      "required": true
+    },
+    "litres": {
+      "type": "decimal",
+      "label": "Litres purchased",
+      "required": true
+    },
+    "total_cost": {
+      "type": "decimal",
+      "label": "Total fuel cost",
+      "required": true
+    },
+    "reference": {
+      "type": "text",
+      "label": "Unique receipt reference",
+      "required": true
+    },
+    "expense_id": {
+      "type": "ref(expenses)",
+      "label": "Draft operating expense",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "posted"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "label": "Chauffeur dispatch & transfers",
+  "group": "Transportation",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": true
+    },
+    "driver_id": {
+      "type": "ref(drivers)",
+      "label": "Driver Id",
+      "required": true
+    },
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicle Id",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "pickup": {
+      "type": "text",
+      "label": "Pickup",
+      "required": true
+    },
+    "destination": {
+      "type": "text",
+      "label": "Destination",
+      "required": true
+    },
+    "starts_at": {
+      "type": "datetime",
+      "label": "Starts At",
+      "required": true
+    },
+    "ends_at": {
+      "type": "datetime",
+      "label": "Ends At",
+      "required": true
+    },
+    "quoted_amount": {
+      "type": "decimal",
+      "label": "Quoted Amount",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "assigned",
+    "in_progress",
+    "completed",
+    "cancelled"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "assign": [
+      "draft"
+    ],
+    "start": [
+      "assigned"
+    ],
+    "complete": [
+      "in_progress"
+    ],
+    "cancel": [
+      "draft",
+      "assigned"
+    ]
+  }
+}

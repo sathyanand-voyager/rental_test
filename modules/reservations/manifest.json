@@ -1,0 +1,73 @@
+{
+  "label": "Reservations & availability",
+  "group": "Rental",
+  "roles": [
+    "operations",
+    "sales"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": true
+    },
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicle Id",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "quote_id": {
+      "type": "ref(quotes)",
+      "label": "Quote Id",
+      "required": false
+    },
+    "starts_at": {
+      "type": "datetime",
+      "label": "Starts At",
+      "required": true
+    },
+    "ends_at": {
+      "type": "datetime",
+      "label": "Ends At",
+      "required": true
+    },
+    "channel": {
+      "type": "enum(direct,web,agent,corporate)",
+      "label": "Channel",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "confirmed",
+    "cancelled",
+    "checked_out",
+    "no_show"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "confirm": [
+      "draft"
+    ],
+    "cancel": [
+      "draft",
+      "confirmed"
+    ],
+    "no_show": [
+      "confirmed"
+    ],
+    "checkout": [
+      "confirmed"
+    ]
+  }
+}

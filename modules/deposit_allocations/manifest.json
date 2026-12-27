@@ -1,0 +1,39 @@
+{
+  "label": "Apply deposits to invoices",
+  "group": "Finance",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "deposit_id": {
+      "type": "ref(deposits)",
+      "label": "Deposit Id",
+      "required": true
+    },
+    "invoice_id": {
+      "type": "ref(invoices)",
+      "label": "Invoice Id",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Amount",
+      "required": true
+    },
+    "allocated_on": {
+      "type": "date",
+      "label": "Allocated On",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "posted"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ]
+  }
+}

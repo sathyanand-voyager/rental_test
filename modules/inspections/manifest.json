@@ -1,0 +1,54 @@
+{
+  "label": "Check-out / check-in inspection",
+  "group": "Rental",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Contract Id",
+      "required": true
+    },
+    "direction": {
+      "type": "enum(out,in)",
+      "label": "Direction",
+      "required": true
+    },
+    "odometer": {
+      "type": "int",
+      "label": "Odometer",
+      "required": true
+    },
+    "fuel_percent": {
+      "type": "int",
+      "label": "Fuel Percent",
+      "required": true
+    },
+    "condition_notes": {
+      "type": "long",
+      "label": "Condition Notes",
+      "required": true
+    },
+    "photo_reference": {
+      "type": "text",
+      "label": "Photo Reference",
+      "required": false
+    },
+    "signed_reference": {
+      "type": "text",
+      "label": "Signed Reference",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "completed"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "complete": [
+      "draft"
+    ]
+  }
+}

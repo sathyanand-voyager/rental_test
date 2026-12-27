@@ -1,0 +1,48 @@
+{
+  "label": "Cashier shifts",
+  "group": "Finance",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "opening_balance": {
+      "type": "decimal",
+      "label": "Opening Balance",
+      "required": true
+    },
+    "opened_on": {
+      "type": "date",
+      "label": "Opened On",
+      "required": true
+    },
+    "closing_count": {
+      "type": "decimal",
+      "label": "Closing Count",
+      "required": false
+    },
+    "closed_on": {
+      "type": "date",
+      "label": "Closed On",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "open",
+    "closed"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "open": [
+      "draft"
+    ],
+    "close": [
+      "open"
+    ]
+  }
+}

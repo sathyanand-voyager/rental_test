@@ -1,0 +1,56 @@
+{
+  "label": "Manual journal vouchers",
+  "group": "Accounting",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "debit_account_id": {
+      "type": "ref(ledger_accounts)",
+      "label": "Debit Account Id",
+      "required": true
+    },
+    "credit_account_id": {
+      "type": "ref(ledger_accounts)",
+      "label": "Credit Account Id",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Amount",
+      "required": true
+    },
+    "posting_on": {
+      "type": "date",
+      "label": "Posting On",
+      "required": true
+    },
+    "description": {
+      "type": "long",
+      "label": "Description",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "posted",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "post": [
+      "approved"
+    ]
+  }
+}

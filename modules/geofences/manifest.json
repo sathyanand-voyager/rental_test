@@ -1,0 +1,48 @@
+{
+  "label": "Vehicle geofence rules",
+  "group": "Fleet",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicles",
+      "required": true
+    },
+    "name": {
+      "type": "text",
+      "label": "Zone name",
+      "required": true
+    },
+    "latitude": {
+      "type": "text",
+      "label": "Centre latitude",
+      "required": true
+    },
+    "longitude": {
+      "type": "text",
+      "label": "Centre longitude",
+      "required": true
+    },
+    "radius_m": {
+      "type": "int",
+      "label": "Radius metres",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "approved",
+    "inactive"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "approve": [
+      "draft"
+    ],
+    "deactivate": [
+      "approved"
+    ]
+  }
+}

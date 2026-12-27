@@ -1,0 +1,48 @@
+{
+  "label": "Customer loyalty points ledger",
+  "group": "Customer & sales",
+  "roles": [
+    "sales"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer",
+      "required": true
+    },
+    "invoice_id": {
+      "type": "ref(invoices)",
+      "label": "Paid invoice (earn only)",
+      "required": false
+    },
+    "kind": {
+      "type": "enum(earn,redeem)",
+      "label": "Entry type",
+      "required": true
+    },
+    "points": {
+      "type": "int",
+      "label": "Points",
+      "required": true
+    },
+    "reference": {
+      "type": "text",
+      "label": "Business reference",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "posted",
+    "cancelled"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ],
+    "cancel": [
+      "draft"
+    ]
+  }
+}

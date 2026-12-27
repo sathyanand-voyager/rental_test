@@ -1,0 +1,29 @@
+{
+  "label": "Monthly depreciation vouchers",
+  "group": "Accounting",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "asset_id": {
+      "type": "ref(fixed_assets)",
+      "label": "Asset Id",
+      "required": true
+    },
+    "period_on": {
+      "type": "date",
+      "label": "Period On",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "posted"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ]
+  }
+}

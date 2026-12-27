@@ -1,0 +1,66 @@
+{
+  "label": "Replacement vehicle approvals",
+  "group": "Rental",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Contract Id",
+      "required": true
+    },
+    "replacement_vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Replacement Vehicle Id",
+      "required": true
+    },
+    "old_odometer": {
+      "type": "int",
+      "label": "Old Odometer",
+      "required": true
+    },
+    "new_odometer": {
+      "type": "int",
+      "label": "New Odometer",
+      "required": true
+    },
+    "old_condition": {
+      "type": "long",
+      "label": "Old Condition",
+      "required": true
+    },
+    "new_condition": {
+      "type": "long",
+      "label": "New Condition",
+      "required": true
+    },
+    "reason": {
+      "type": "long",
+      "label": "Reason",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "completed",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "complete": [
+      "approved"
+    ]
+  }
+}

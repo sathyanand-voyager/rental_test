@@ -1,0 +1,51 @@
+{
+  "label": "Asset disposal accounting",
+  "group": "Finance",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "disposal_id": {
+      "type": "ref(disposals)",
+      "label": "Disposals",
+      "required": true
+    },
+    "asset_id": {
+      "type": "ref(fixed_assets)",
+      "label": "Fixed Assets",
+      "required": true
+    },
+    "posting_on": {
+      "type": "date",
+      "label": "Receipt and derecognition date",
+      "required": true
+    },
+    "receipt_reference": {
+      "type": "text",
+      "label": "Verified bank receipt reference",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "posted",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "post": [
+      "approved"
+    ]
+  }
+}

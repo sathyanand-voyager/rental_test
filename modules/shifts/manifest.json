@@ -1,0 +1,44 @@
+{
+  "label": "Driver shifts & time register",
+  "group": "Transportation",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "driver_id": {
+      "type": "ref(drivers)",
+      "label": "Driver Id",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "starts_at": {
+      "type": "datetime",
+      "label": "Starts At",
+      "required": true
+    },
+    "ends_at": {
+      "type": "datetime",
+      "label": "Ends At",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    }
+  },
+  "states": [
+    "planned",
+    "completed"
+  ],
+  "initial": "planned",
+  "transitions": {
+    "complete": [
+      "planned"
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "label": "Branches",
+  "group": "Administration",
+  "roles": [
+    "admin"
+  ],
+  "fields": {
+    "code": {
+      "type": "text",
+      "label": "Code",
+      "required": true
+    },
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "address": {
+      "type": "long",
+      "label": "Address",
+      "required": false
+    },
+    "phone": {
+      "type": "text",
+      "label": "Phone",
+      "required": false
+    }
+  },
+  "states": [
+    "active",
+    "inactive"
+  ],
+  "initial": "active",
+  "transitions": {}
+}

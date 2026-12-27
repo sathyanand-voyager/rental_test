@@ -1,0 +1,44 @@
+{
+  "label": "Telematics position register",
+  "group": "Fleet",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicles",
+      "required": true
+    },
+    "latitude": {
+      "type": "text",
+      "label": "Latitude",
+      "required": true
+    },
+    "longitude": {
+      "type": "text",
+      "label": "Longitude",
+      "required": true
+    },
+    "recorded_at": {
+      "type": "datetime",
+      "label": "Observation timestamp",
+      "required": true
+    },
+    "reference": {
+      "type": "text",
+      "label": "Unique provider reference",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "posted"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ]
+  }
+}

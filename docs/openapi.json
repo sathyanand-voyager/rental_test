@@ -1,0 +1,4858 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Artify360 canonical provider bridge API and ERP callback",
+    "version": "1.0.0",
+    "description": "Outbound paths are implemented by customer-owned bridge; integration_api.php is supplied by ERP. Not direct vendor contracts."
+  },
+  "paths": {
+    "/v1/payments/create_payment": {
+      "post": {
+        "summary": "payments: create_payment (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "create_payment"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "invoice_id",
+                      "amount",
+                      "currency"
+                    ],
+                    "properties": {
+                      "invoice_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^\\d{1,9}(\\.\\d{1,3})?$"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/payments/authorize_deposit": {
+      "post": {
+        "summary": "payments: authorize_deposit (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "authorize_deposit"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "contract_id",
+                      "amount",
+                      "currency"
+                    ],
+                    "properties": {
+                      "contract_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^\\d{1,9}(\\.\\d{1,3})?$"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/payments/capture": {
+      "post": {
+        "summary": "payments: capture (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "capture"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "provider_reference",
+                      "amount",
+                      "currency"
+                    ],
+                    "properties": {
+                      "provider_reference": {
+                        "type": "string",
+                        "maxLength": 190
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^\\d{1,9}(\\.\\d{1,3})?$"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/payments/refund": {
+      "post": {
+        "summary": "payments: refund (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "refund"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "provider_reference",
+                      "amount",
+                      "currency"
+                    ],
+                    "properties": {
+                      "provider_reference": {
+                        "type": "string",
+                        "maxLength": 190
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^\\d{1,9}(\\.\\d{1,3})?$"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/payments/status": {
+      "post": {
+        "summary": "payments: status (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "status"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "provider_reference"
+                    ],
+                    "properties": {
+                      "provider_reference": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/payments/payment_link": {
+      "post": {
+        "summary": "payments: payment_link (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "payment_link"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "invoice_id",
+                      "amount",
+                      "currency"
+                    ],
+                    "properties": {
+                      "invoice_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^\\d{1,9}(\\.\\d{1,3})?$"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/banking/statement": {
+      "post": {
+        "summary": "banking: statement (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "statement"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "account_ref",
+                      "from",
+                      "to"
+                    ],
+                    "properties": {
+                      "account_ref": {
+                        "type": "string",
+                        "maxLength": 190
+                      },
+                      "from": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "to": {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/banking/settlements": {
+      "post": {
+        "summary": "banking: settlements (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "settlements"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "from",
+                      "to"
+                    ],
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "to": {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/accounting/invoice_export": {
+      "post": {
+        "summary": "accounting: invoice_export (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "invoice_export"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "invoice_id"
+                    ],
+                    "properties": {
+                      "invoice_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/accounting/journal_export": {
+      "post": {
+        "summary": "accounting: journal_export (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "journal_export"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "journal_id"
+                    ],
+                    "properties": {
+                      "journal_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/accounting/customer_sync": {
+      "post": {
+        "summary": "accounting: customer_sync (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "customer_sync"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "customer_id"
+                    ],
+                    "properties": {
+                      "customer_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/accounting/supplier_bill_export": {
+      "post": {
+        "summary": "accounting: supplier_bill_export (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_bill_export"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "supplier_bill_id"
+                    ],
+                    "properties": {
+                      "supplier_bill_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/telematics/position": {
+      "post": {
+        "summary": "telematics: position (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "position"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "vehicle_id"
+                    ],
+                    "properties": {
+                      "vehicle_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/telematics/odometer": {
+      "post": {
+        "summary": "telematics: odometer (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "odometer"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "vehicle_id"
+                    ],
+                    "properties": {
+                      "vehicle_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/telematics/trip_history": {
+      "post": {
+        "summary": "telematics: trip_history (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "trip_history"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "vehicle_id",
+                      "from",
+                      "to"
+                    ],
+                    "properties": {
+                      "vehicle_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "from": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "to": {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/telematics/geofence_sync": {
+      "post": {
+        "summary": "telematics: geofence_sync (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "geofence_sync"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "vehicle_id",
+                      "geofence_ref"
+                    ],
+                    "properties": {
+                      "vehicle_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "geofence_ref": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/messaging/send_template": {
+      "post": {
+        "summary": "messaging: send_template (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "send_template"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "customer_id",
+                      "template_ref",
+                      "reference"
+                    ],
+                    "properties": {
+                      "customer_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "template_ref": {
+                        "type": "string",
+                        "maxLength": 190
+                      },
+                      "reference": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/messaging/delivery_status": {
+      "post": {
+        "summary": "messaging: delivery_status (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "delivery_status"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "provider_reference"
+                    ],
+                    "properties": {
+                      "provider_reference": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/maps/route": {
+      "post": {
+        "summary": "maps: route (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "route"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "origin_ref",
+                      "destination_ref"
+                    ],
+                    "properties": {
+                      "origin_ref": {
+                        "type": "string",
+                        "maxLength": 190
+                      },
+                      "destination_ref": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/maps/distance_matrix": {
+      "post": {
+        "summary": "maps: distance_matrix (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "distance_matrix"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "route_ref"
+                    ],
+                    "properties": {
+                      "route_ref": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/traffic/fine_lookup": {
+      "post": {
+        "summary": "traffic: fine_lookup (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "fine_lookup"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "vehicle_id",
+                      "from",
+                      "to"
+                    ],
+                    "properties": {
+                      "vehicle_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "from": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "to": {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/traffic/fine_payment_status": {
+      "post": {
+        "summary": "traffic: fine_payment_status (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "fine_payment_status"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "provider_reference"
+                    ],
+                    "properties": {
+                      "provider_reference": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/registration/verify": {
+      "post": {
+        "summary": "registration: verify (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "verify"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "vehicle_id"
+                    ],
+                    "properties": {
+                      "vehicle_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/registration/renewal_status": {
+      "post": {
+        "summary": "registration: renewal_status (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "renewal_status"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "vehicle_id"
+                    ],
+                    "properties": {
+                      "vehicle_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/insurance/policy_status": {
+      "post": {
+        "summary": "insurance: policy_status (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "policy_status"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "vehicle_id",
+                      "policy_ref"
+                    ],
+                    "properties": {
+                      "vehicle_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "policy_ref": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/insurance/claim_submit": {
+      "post": {
+        "summary": "insurance: claim_submit (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "claim_submit"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "claim_id"
+                    ],
+                    "properties": {
+                      "claim_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/insurance/claim_status": {
+      "post": {
+        "summary": "insurance: claim_status (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "claim_status"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "provider_reference"
+                    ],
+                    "properties": {
+                      "provider_reference": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/signature/envelope_create": {
+      "post": {
+        "summary": "signature: envelope_create (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "envelope_create"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "contract_id",
+                      "document_ref"
+                    ],
+                    "properties": {
+                      "contract_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "document_ref": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/signature/envelope_status": {
+      "post": {
+        "summary": "signature: envelope_status (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "envelope_status"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "provider_reference"
+                    ],
+                    "properties": {
+                      "provider_reference": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/booking/availability_publish": {
+      "post": {
+        "summary": "booking: availability_publish (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "availability_publish"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "branch_id",
+                      "group_id",
+                      "from",
+                      "to"
+                    ],
+                    "properties": {
+                      "branch_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "group_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "from": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "to": {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/booking/rate_publish": {
+      "post": {
+        "summary": "booking: rate_publish (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "rate_publish"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rate_id"
+                    ],
+                    "properties": {
+                      "rate_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/booking/reservation_status": {
+      "post": {
+        "summary": "booking: reservation_status (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "reservation_status"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "reservation_id"
+                    ],
+                    "properties": {
+                      "reservation_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/analytics/dataset_refresh": {
+      "post": {
+        "summary": "analytics: dataset_refresh (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "dataset_refresh"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "dataset_ref"
+                    ],
+                    "properties": {
+                      "dataset_ref": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/identity/account_verify": {
+      "post": {
+        "summary": "identity: account_verify (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "account_verify"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "customer_id"
+                    ],
+                    "properties": {
+                      "customer_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/document/ocr_request": {
+      "post": {
+        "summary": "document: ocr_request (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "ocr_request"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "document_id"
+                    ],
+                    "properties": {
+                      "document_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/document/document_status": {
+      "post": {
+        "summary": "document: document_status (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "document_status"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "provider_reference"
+                    ],
+                    "properties": {
+                      "provider_reference": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/damage/assessment_request": {
+      "post": {
+        "summary": "damage: assessment_request (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "assessment_request"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "inspection_id"
+                    ],
+                    "properties": {
+                      "inspection_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/damage/assessment_status": {
+      "post": {
+        "summary": "damage: assessment_status (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "assessment_status"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "provider_reference"
+                    ],
+                    "properties": {
+                      "provider_reference": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/key_access/access_request": {
+      "post": {
+        "summary": "key_access: access_request (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "access_request"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "contract_id",
+                      "vehicle_id"
+                    ],
+                    "properties": {
+                      "contract_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "vehicle_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/key_access/access_revoke": {
+      "post": {
+        "summary": "key_access: access_revoke (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "access_revoke"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "provider_reference"
+                    ],
+                    "properties": {
+                      "provider_reference": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/roadside/assistance_request": {
+      "post": {
+        "summary": "roadside: assistance_request (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "assistance_request"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "incident_id"
+                    ],
+                    "properties": {
+                      "incident_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/roadside/assistance_status": {
+      "post": {
+        "summary": "roadside: assistance_status (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "assistance_status"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "provider_reference"
+                    ],
+                    "properties": {
+                      "provider_reference": {
+                        "type": "string",
+                        "maxLength": 190
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/v1/payroll/attendance_export": {
+      "post": {
+        "summary": "payroll: attendance_export (customer-owned bridge endpoint)",
+        "security": [
+          {
+            "bridgeBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "connection",
+                  "operation",
+                  "data"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "attendance_export"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "employee_id",
+                      "from",
+                      "to"
+                    ],
+                    "properties": {
+                      "employee_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 999999999
+                      },
+                      "from": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "to": {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical acknowledgment; actual provider certification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "request_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "completed",
+                        "rejected"
+                      ]
+                    },
+                    "provider_reference": {
+                      "type": "string",
+                      "maxLength": 190
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected"
+          },
+          "500": {
+            "description": "Review uncertain delivery"
+          }
+        }
+      }
+    },
+    "/integration_api.php": {
+      "post": {
+        "summary": "ERP endpoint: signed event or request-scoped entity fetch",
+        "parameters": [
+          {
+            "name": "connection",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fetch"
+              ]
+            }
+          },
+          {
+            "name": "X-Artify-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Artify-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "See INTEGRATION-API.md for signed webhook and fetch field constraints"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replay or scoped read"
+          },
+          "202": {
+            "description": "New event stored for review"
+          },
+          "400": {
+            "description": "Rejected"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bridgeBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "label": "Rental additional charges",
+  "group": "Rental",
+  "roles": [
+    "operations",
+    "finance"
+  ],
+  "fields": {
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Contracts",
+      "required": true
+    },
+    "kind": {
+      "type": "enum(insurance,damage,accessory,delivery,other)",
+      "label": "Charge type",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Net charge",
+      "required": true
+    },
+    "reason": {
+      "type": "long",
+      "label": "Evidence / customer agreement",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected",
+    "billed"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ]
+  }
+}

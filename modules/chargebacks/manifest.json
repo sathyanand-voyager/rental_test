@@ -1,0 +1,61 @@
+{
+  "label": "Card chargeback management",
+  "group": "Finance",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "payment_id": {
+      "type": "ref(payments)",
+      "label": "Payments",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Reversed principal",
+      "required": true
+    },
+    "fee": {
+      "type": "decimal",
+      "label": "Provider fee",
+      "required": true
+    },
+    "reference": {
+      "type": "text",
+      "label": "Provider dispute reference",
+      "required": true
+    },
+    "posting_on": {
+      "type": "date",
+      "label": "Bank debit date",
+      "required": true
+    },
+    "reason": {
+      "type": "long",
+      "label": "Reason",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "posted",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "post": [
+      "approved"
+    ]
+  }
+}

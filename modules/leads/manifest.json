@@ -1,0 +1,68 @@
+{
+  "label": "CRM leads & opportunities",
+  "group": "Customer & sales",
+  "roles": [
+    "sales"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": false
+    },
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "contact": {
+      "type": "text",
+      "label": "Contact",
+      "required": false
+    },
+    "source": {
+      "type": "text",
+      "label": "Source",
+      "required": false
+    },
+    "expected_value": {
+      "type": "decimal",
+      "label": "Expected Value",
+      "required": true
+    },
+    "follow_up": {
+      "type": "date",
+      "label": "Follow Up",
+      "required": false
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    }
+  },
+  "states": [
+    "new",
+    "qualified",
+    "quoted",
+    "won",
+    "lost"
+  ],
+  "initial": "new",
+  "transitions": {
+    "qualify": [
+      "new"
+    ],
+    "quote": [
+      "qualified"
+    ],
+    "win": [
+      "quoted"
+    ],
+    "lose": [
+      "new",
+      "qualified",
+      "quoted"
+    ]
+  }
+}

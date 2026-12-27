@@ -1,0 +1,54 @@
+{
+  "label": "Customer service & complaints",
+  "group": "Customer & sales",
+  "roles": [
+    "sales",
+    "operations"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": true
+    },
+    "subject": {
+      "type": "text",
+      "label": "Subject",
+      "required": true
+    },
+    "description": {
+      "type": "long",
+      "label": "Description",
+      "required": true
+    },
+    "priority": {
+      "type": "enum(low,normal,high)",
+      "label": "Priority",
+      "required": true
+    },
+    "assigned_to": {
+      "type": "text",
+      "label": "Assigned To",
+      "required": true
+    },
+    "due_on": {
+      "type": "date",
+      "label": "Due On",
+      "required": true
+    }
+  },
+  "states": [
+    "open",
+    "in_progress",
+    "resolved"
+  ],
+  "initial": "open",
+  "transitions": {
+    "assign": [
+      "open"
+    ],
+    "resolve": [
+      "in_progress"
+    ]
+  }
+}

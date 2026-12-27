@@ -1,0 +1,62 @@
+{
+  "label": "Workshop warranty recovery",
+  "group": "Workshop",
+  "roles": [
+    "workshop",
+    "finance"
+  ],
+  "fields": {
+    "work_order_id": {
+      "type": "ref(work_orders)",
+      "label": "Work Orders",
+      "required": true
+    },
+    "vendor_id": {
+      "type": "ref(vendors)",
+      "label": "Vendors",
+      "required": true
+    },
+    "claim_ref": {
+      "type": "text",
+      "label": "Warranty reference",
+      "required": true
+    },
+    "claimed_amount": {
+      "type": "decimal",
+      "label": "Claimed amount",
+      "required": true
+    },
+    "approved_amount": {
+      "type": "decimal",
+      "label": "Approved amount",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Warranty evidence",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "settled",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "settle": [
+      "approved"
+    ]
+  }
+}

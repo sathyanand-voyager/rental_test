@@ -1,0 +1,53 @@
+{
+  "label": "Fixed assets and depreciation",
+  "group": "Accounting",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicle Id",
+      "required": true
+    },
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "acquired_on": {
+      "type": "date",
+      "label": "Acquired On",
+      "required": true
+    },
+    "cost": {
+      "type": "decimal",
+      "label": "Cost",
+      "required": true
+    },
+    "residual": {
+      "type": "decimal",
+      "label": "Residual",
+      "required": true
+    },
+    "useful_months": {
+      "type": "int",
+      "label": "Useful Months",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "active",
+    "retired"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "activate": [
+      "draft"
+    ],
+    "retire": [
+      "active"
+    ]
+  }
+}

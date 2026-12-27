@@ -1,0 +1,57 @@
+{
+  "label": "Technician labour and job time",
+  "group": "Workshop",
+  "roles": [
+    "workshop"
+  ],
+  "fields": {
+    "work_order_id": {
+      "type": "ref(work_orders)",
+      "label": "Work Orders",
+      "required": true
+    },
+    "employee_id": {
+      "type": "ref(employees)",
+      "label": "Employees",
+      "required": true
+    },
+    "starts_at": {
+      "type": "datetime",
+      "label": "Work start",
+      "required": true
+    },
+    "ends_at": {
+      "type": "datetime",
+      "label": "Work finish",
+      "required": true
+    },
+    "hourly_rate": {
+      "type": "decimal",
+      "label": "Internal hourly cost",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Work performed",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ]
+  }
+}

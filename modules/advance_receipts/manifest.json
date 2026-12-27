@@ -1,0 +1,49 @@
+{
+  "label": "Advance / unallocated receipts",
+  "group": "Finance",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customers",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Receipt amount",
+      "required": true
+    },
+    "method": {
+      "type": "enum(cash,bank,card)",
+      "label": "Payment method",
+      "required": true
+    },
+    "reference": {
+      "type": "text",
+      "label": "Receipt reference",
+      "required": true
+    },
+    "received_on": {
+      "type": "date",
+      "label": "Receipt date",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "posted",
+    "allocated",
+    "refunded"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ],
+    "refund": [
+      "posted"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "label": "Insurance claims",
+  "group": "Risk & compliance",
+  "roles": [
+    "finance",
+    "workshop"
+  ],
+  "fields": {
+    "incident_id": {
+      "type": "ref(incidents)",
+      "label": "Incident Id",
+      "required": true
+    },
+    "policy_id": {
+      "type": "ref(insurance)",
+      "label": "Policy Id",
+      "required": true
+    },
+    "claim_ref": {
+      "type": "text",
+      "label": "Claim Ref",
+      "required": true
+    },
+    "claim_amount": {
+      "type": "decimal",
+      "label": "Claim Amount",
+      "required": true
+    },
+    "settled_amount": {
+      "type": "decimal",
+      "label": "Settled Amount",
+      "required": false
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected",
+    "settled"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "settle": [
+      "approved"
+    ]
+  }
+}

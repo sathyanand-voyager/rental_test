@@ -1,0 +1,49 @@
+{
+  "label": "Receipts & allocations",
+  "group": "Finance",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": true
+    },
+    "invoice_id": {
+      "type": "ref(invoices)",
+      "label": "Invoice Id",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Amount",
+      "required": true
+    },
+    "method": {
+      "type": "enum(cash,bank,card,other)",
+      "label": "Method",
+      "required": true
+    },
+    "reference": {
+      "type": "text",
+      "label": "Reference",
+      "required": true
+    },
+    "received_on": {
+      "type": "date",
+      "label": "Received On",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "posted"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ]
+  }
+}

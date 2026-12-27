@@ -1,0 +1,58 @@
+{
+  "label": "Driver and employee overtime",
+  "group": "Administration",
+  "roles": [
+    "operations",
+    "finance"
+  ],
+  "fields": {
+    "attendance_id": {
+      "type": "ref(attendance)",
+      "label": "Attendance",
+      "required": true
+    },
+    "standard_minutes": {
+      "type": "int",
+      "label": "Contracted minutes",
+      "required": true
+    },
+    "hourly_rate": {
+      "type": "decimal",
+      "label": "Base hourly rate",
+      "required": true
+    },
+    "multiplier_percent": {
+      "type": "decimal",
+      "label": "Overtime multiplier (%)",
+      "required": true
+    },
+    "overtime_minutes": {
+      "type": "int",
+      "label": "Calculated overtime minutes",
+      "required": false
+    },
+    "overtime_amount": {
+      "type": "decimal",
+      "label": "Calculated overtime pay",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ]
+  }
+}

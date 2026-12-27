@@ -1,0 +1,58 @@
+{
+  "label": "Branch vehicle transfers",
+  "group": "Fleet",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicle Id",
+      "required": true
+    },
+    "from_branch_id": {
+      "type": "ref(branches)",
+      "label": "From Branch Id",
+      "required": true
+    },
+    "to_branch_id": {
+      "type": "ref(branches)",
+      "label": "To Branch Id",
+      "required": true
+    },
+    "requested_on": {
+      "type": "date",
+      "label": "Requested On",
+      "required": true
+    },
+    "odometer": {
+      "type": "int",
+      "label": "Odometer",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "approved",
+    "completed",
+    "cancelled"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "approve": [
+      "draft"
+    ],
+    "complete": [
+      "approved"
+    ],
+    "cancel": [
+      "draft",
+      "approved"
+    ]
+  }
+}

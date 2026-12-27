@@ -1,0 +1,48 @@
+{
+  "label": "Workshop bay reservations",
+  "group": "Workshop",
+  "roles": [
+    "workshop"
+  ],
+  "fields": {
+    "bay_id": {
+      "type": "ref(garage_bays)",
+      "label": "Bay",
+      "required": true
+    },
+    "work_order_id": {
+      "type": "ref(work_orders)",
+      "label": "Work order",
+      "required": true
+    },
+    "starts_at": {
+      "type": "datetime",
+      "label": "Start",
+      "required": true
+    },
+    "ends_at": {
+      "type": "datetime",
+      "label": "End",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "confirmed",
+    "completed",
+    "cancelled"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "confirm": [
+      "draft"
+    ],
+    "complete": [
+      "confirmed"
+    ],
+    "cancel": [
+      "draft",
+      "confirmed"
+    ]
+  }
+}

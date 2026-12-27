@@ -1,0 +1,48 @@
+{
+  "label": "Marketing & loyalty campaigns",
+  "group": "Customer & sales",
+  "roles": [
+    "sales"
+  ],
+  "fields": {
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "required": true
+    },
+    "starts_on": {
+      "type": "date",
+      "label": "Starts On",
+      "required": true
+    },
+    "ends_on": {
+      "type": "date",
+      "label": "Ends On",
+      "required": true
+    },
+    "discount_percent": {
+      "type": "decimal",
+      "label": "Discount Percent",
+      "required": true
+    },
+    "description": {
+      "type": "long",
+      "label": "Description",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "active",
+    "closed"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "activate": [
+      "draft"
+    ],
+    "close": [
+      "active"
+    ]
+  }
+}

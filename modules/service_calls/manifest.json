@@ -1,0 +1,74 @@
+{
+  "label": "Roadside and service call management",
+  "group": "Customer & sales",
+  "roles": [
+    "operations",
+    "workshop"
+  ],
+  "fields": {
+    "incident_id": {
+      "type": "ref(incidents)",
+      "label": "Incident",
+      "required": true
+    },
+    "treatment": {
+      "type": "enum(repair,tow,vehicle_exchange,roadside_assistance)",
+      "label": "Treatment",
+      "required": true
+    },
+    "vendor_id": {
+      "type": "ref(vendors)",
+      "label": "External resource",
+      "required": false
+    },
+    "assigned_resource": {
+      "type": "text",
+      "label": "Assigned resource",
+      "required": true
+    },
+    "estimated_arrival": {
+      "type": "datetime",
+      "label": "Estimated arrival",
+      "required": true
+    },
+    "scheduled_on": {
+      "type": "date",
+      "label": "Planned service date",
+      "required": true
+    },
+    "estimated_cost": {
+      "type": "decimal",
+      "label": "Estimated cost",
+      "required": true
+    },
+    "resolution": {
+      "type": "long",
+      "label": "Resolution / follow-up notes",
+      "required": false
+    },
+    "work_order_id": {
+      "type": "ref(work_orders)",
+      "label": "Linked work order",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "assigned",
+    "resolved",
+    "cancelled"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "assign": [
+      "draft"
+    ],
+    "resolve": [
+      "assigned"
+    ],
+    "cancel": [
+      "draft",
+      "assigned"
+    ]
+  }
+}

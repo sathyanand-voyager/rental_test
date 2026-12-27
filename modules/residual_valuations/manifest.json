@@ -1,0 +1,53 @@
+{
+  "label": "Fleet residual value assessments",
+  "group": "Fleet",
+  "roles": [
+    "operations",
+    "finance"
+  ],
+  "fields": {
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicles",
+      "required": true
+    },
+    "valued_on": {
+      "type": "date",
+      "label": "Valuation date",
+      "required": true
+    },
+    "market_value": {
+      "type": "decimal",
+      "label": "Market estimate",
+      "required": true
+    },
+    "source": {
+      "type": "text",
+      "label": "Valuation source",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Assumptions",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ]
+  }
+}

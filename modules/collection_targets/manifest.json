@@ -1,0 +1,48 @@
+{
+  "label": "Branch collection targets",
+  "group": "Finance",
+  "roles": [
+    "finance",
+    "credit"
+  ],
+  "fields": {
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branches",
+      "required": true
+    },
+    "starts_on": {
+      "type": "date",
+      "label": "Start",
+      "required": true
+    },
+    "ends_on": {
+      "type": "date",
+      "label": "End",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Cash collection target",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ]
+  }
+}

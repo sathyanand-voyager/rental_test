@@ -1,0 +1,49 @@
+{
+  "label": "Inventory movements",
+  "group": "Workshop",
+  "roles": [
+    "workshop"
+  ],
+  "fields": {
+    "part_id": {
+      "type": "ref(parts)",
+      "label": "Part Id",
+      "required": true
+    },
+    "move_kind": {
+      "type": "enum(receipt,issue,adjust_in,adjust_out)",
+      "label": "Move Kind",
+      "required": true
+    },
+    "quantity": {
+      "type": "int",
+      "label": "Quantity",
+      "required": true
+    },
+    "reference": {
+      "type": "text",
+      "label": "Reference",
+      "required": true
+    },
+    "job_id": {
+      "type": "ref(work_orders)",
+      "label": "Job Id",
+      "required": false
+    },
+    "move_date": {
+      "type": "date",
+      "label": "Move Date",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "posted"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ]
+  }
+}

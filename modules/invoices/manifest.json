@@ -1,0 +1,71 @@
+{
+  "label": "Invoices & receivables",
+  "group": "Finance",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": true
+    },
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Contract Id",
+      "required": false
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "description": {
+      "type": "long",
+      "label": "Description",
+      "required": true
+    },
+    "subtotal": {
+      "type": "decimal",
+      "label": "Subtotal",
+      "required": true
+    },
+    "tax_percent": {
+      "type": "decimal",
+      "label": "Tax Percent",
+      "required": true
+    },
+    "issued_on": {
+      "type": "date",
+      "label": "Issued On",
+      "required": true
+    },
+    "due_on": {
+      "type": "date",
+      "label": "Due On",
+      "required": true
+    },
+    "source_key": {
+      "type": "text",
+      "label": "Source Key",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "posted",
+    "paid",
+    "void",
+    "credited",
+    "written_off"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ],
+    "void": [
+      "draft"
+    ]
+  }
+}

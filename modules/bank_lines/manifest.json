@@ -1,0 +1,44 @@
+{
+  "label": "Bank settlement reconciliation",
+  "group": "Finance",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "reference": {
+      "type": "text",
+      "label": "Reference",
+      "required": true
+    },
+    "received_on": {
+      "type": "date",
+      "label": "Received On",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Amount",
+      "required": true
+    },
+    "payment_id": {
+      "type": "ref(payments)",
+      "label": "Payment Id",
+      "required": false
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    }
+  },
+  "states": [
+    "unmatched",
+    "matched"
+  ],
+  "initial": "unmatched",
+  "transitions": {
+    "match": [
+      "unmatched"
+    ]
+  }
+}

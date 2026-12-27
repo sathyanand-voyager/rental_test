@@ -1,0 +1,48 @@
+{
+  "label": "Subscription billing suspension",
+  "group": "Rental",
+  "roles": [
+    "operations",
+    "finance"
+  ],
+  "fields": {
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Contracts",
+      "required": true
+    },
+    "starts_on": {
+      "type": "date",
+      "label": "First suspended billing month",
+      "required": true
+    },
+    "ends_on": {
+      "type": "date",
+      "label": "Resume billing month (exclusive)",
+      "required": true
+    },
+    "reason": {
+      "type": "long",
+      "label": "Agreed reason",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ]
+  }
+}

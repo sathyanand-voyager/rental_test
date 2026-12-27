@@ -1,0 +1,63 @@
+{
+  "label": "Lease / subscription changes",
+  "group": "Rental",
+  "roles": [
+    "operations",
+    "finance"
+  ],
+  "fields": {
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Active agreement",
+      "required": true
+    },
+    "reason": {
+      "type": "enum(renewal,upgrade,downgrade,early_termination)",
+      "label": "Change type",
+      "required": true
+    },
+    "effective_on": {
+      "type": "date",
+      "label": "Next unbilled cycle",
+      "required": true
+    },
+    "new_ends_on": {
+      "type": "date",
+      "label": "New exclusive end (first of month)",
+      "required": true
+    },
+    "new_period_rate": {
+      "type": "decimal",
+      "label": "New monthly rate",
+      "required": true
+    },
+    "notes": {
+      "type": "long",
+      "label": "Approved commercial terms",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "completed",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "complete": [
+      "approved"
+    ],
+    "reject": [
+      "draft",
+      "submitted"
+    ]
+  }
+}

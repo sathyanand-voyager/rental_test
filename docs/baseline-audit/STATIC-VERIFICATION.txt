@@ -1,0 +1,2 @@
+Static schema, reference and state graph checks passed: 52 modules, 104 action definitions.
+PHP runtime execution is separately recorded in PHP74-TEST-RESULTS.txt. MySQL/Docker execution and UI UAT not performed here.

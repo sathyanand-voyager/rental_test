@@ -1,0 +1,64 @@
+{
+  "label": "Traffic fines & tolls",
+  "group": "Risk & compliance",
+  "roles": [
+    "operations",
+    "finance"
+  ],
+  "fields": {
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicle Id",
+      "required": true
+    },
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Contract Id",
+      "required": false
+    },
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": false
+    },
+    "external_ref": {
+      "type": "text",
+      "label": "External Ref",
+      "required": true
+    },
+    "violation_at": {
+      "type": "datetime",
+      "label": "Violation At",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Amount",
+      "required": true
+    },
+    "description": {
+      "type": "long",
+      "label": "Description",
+      "required": true
+    }
+  },
+  "states": [
+    "new",
+    "verified",
+    "billed",
+    "closed"
+  ],
+  "initial": "new",
+  "transitions": {
+    "verify": [
+      "new"
+    ],
+    "bill": [
+      "verified"
+    ],
+    "close": [
+      "verified",
+      "billed"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+# Reproducible test suite
+Use bin/lint.sh with PHP 7.4 and PDO SQLite. The isolated portable test sets ARTIFY_SQLITE_TEST internally, translates InnoDB DDL and strips FOR UPDATE for single-process execution. It is not a production SQLite option. SQLite foreign-key enforcement is enabled. PHP 7.4.33 was used in the authoring sandbox via an independently installed WebAssembly runtime; the Docker image and MySQL engine were not executed here.
+
+For a real MySQL smoke run, use dedicated fresh empty database, set ARTIFY_DB_DSN/USER/PASS, run bin/install.php, and then ARTIFY_TEST_MYSQL=1 ARTIFY_CONFIRM_DISPOSABLE_DB=YES php tests/integration.php. Do not use production. It is a single process suite, not a concurrency test.
+
+For developer concurrency acceptance: two workers confirm overlapping reservations for same vehicle; two receipt postings against same invoice balance; multiple credit approvals; two stock issues for the last quantity; repeated recurring invoice job; provider replay. Verify exactly one valid state/journal when conflict occurs and rollback on rejected requests. Exercise deadlock retry at higher load, role restrictions, branch ACL, data migrations, UI accessibility and production authorization.

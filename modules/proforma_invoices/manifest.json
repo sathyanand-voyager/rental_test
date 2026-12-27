@@ -1,0 +1,68 @@
+{
+  "label": "Pro forma quotations",
+  "group": "Finance",
+  "roles": [
+    "finance",
+    "sales"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customers",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branches",
+      "required": true
+    },
+    "contract_id": {
+      "type": "ref(contracts)",
+      "label": "Agreement",
+      "required": false
+    },
+    "subtotal": {
+      "type": "decimal",
+      "label": "Net estimate",
+      "required": true
+    },
+    "tax_percent": {
+      "type": "decimal",
+      "label": "Tax percent",
+      "required": true
+    },
+    "valid_until": {
+      "type": "date",
+      "label": "Valid until",
+      "required": true
+    },
+    "description": {
+      "type": "long",
+      "label": "Commercial terms",
+      "required": true
+    },
+    "invoice_id": {
+      "type": "ref(invoices)",
+      "label": "Generated draft invoice",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "sent",
+    "accepted",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "send": [
+      "draft"
+    ],
+    "accept": [
+      "sent"
+    ],
+    "reject": [
+      "sent"
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "label": "Insurance policies",
+  "group": "Risk & compliance",
+  "roles": [
+    "operations",
+    "finance"
+  ],
+  "fields": {
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicle Id",
+      "required": true
+    },
+    "vendor_id": {
+      "type": "ref(vendors)",
+      "label": "Vendor Id",
+      "required": true
+    },
+    "policy_no": {
+      "type": "text",
+      "label": "Policy No",
+      "required": true
+    },
+    "starts_on": {
+      "type": "date",
+      "label": "Starts On",
+      "required": true
+    },
+    "expires_on": {
+      "type": "date",
+      "label": "Expires On",
+      "required": true
+    },
+    "premium": {
+      "type": "decimal",
+      "label": "Premium",
+      "required": true
+    },
+    "excess": {
+      "type": "decimal",
+      "label": "Excess",
+      "required": true
+    },
+    "coverage": {
+      "type": "long",
+      "label": "Coverage",
+      "required": false
+    }
+  },
+  "states": [
+    "active",
+    "expired"
+  ],
+  "initial": "active",
+  "transitions": {}
+}

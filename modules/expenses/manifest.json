@@ -1,0 +1,54 @@
+{
+  "label": "Fleet / branch expenses",
+  "group": "Finance",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicle Id",
+      "required": false
+    },
+    "vendor_id": {
+      "type": "ref(vendors)",
+      "label": "Vendor Id",
+      "required": false
+    },
+    "category": {
+      "type": "enum(fuel,repair,insurance,registration,other)",
+      "label": "Category",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "label": "Amount",
+      "required": true
+    },
+    "expense_on": {
+      "type": "date",
+      "label": "Expense On",
+      "required": true
+    },
+    "reference": {
+      "type": "text",
+      "label": "Reference",
+      "required": true
+    }
+  },
+  "states": [
+    "draft",
+    "posted"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "post": [
+      "draft"
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "label": "Supplemental debit notes",
+  "group": "Finance",
+  "roles": [
+    "finance"
+  ],
+  "fields": {
+    "invoice_id": {
+      "type": "ref(invoices)",
+      "label": "Invoices",
+      "required": true
+    },
+    "net_amount": {
+      "type": "decimal",
+      "label": "Net additional amount",
+      "required": true
+    },
+    "issued_on": {
+      "type": "date",
+      "label": "Date",
+      "required": true
+    },
+    "reason": {
+      "type": "long",
+      "label": "Reason",
+      "required": true
+    },
+    "new_invoice_id": {
+      "type": "ref(invoices)",
+      "label": "Generated invoice",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "submitted",
+    "approved",
+    "posted",
+    "rejected"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "submit": [
+      "draft"
+    ],
+    "approve": [
+      "submitted"
+    ],
+    "reject": [
+      "submitted"
+    ],
+    "post": [
+      "approved"
+    ]
+  }
+}

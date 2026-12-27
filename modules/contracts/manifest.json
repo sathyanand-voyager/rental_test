@@ -1,0 +1,126 @@
+{
+  "label": "Rental / lease / subscription agreements",
+  "group": "Rental",
+  "roles": [
+    "operations"
+  ],
+  "fields": {
+    "customer_id": {
+      "type": "ref(customers)",
+      "label": "Customer Id",
+      "required": true
+    },
+    "vehicle_id": {
+      "type": "ref(vehicles)",
+      "label": "Vehicle Id",
+      "required": true
+    },
+    "branch_id": {
+      "type": "ref(branches)",
+      "label": "Branch Id",
+      "required": true
+    },
+    "reservation_id": {
+      "type": "ref(reservations)",
+      "label": "Reservation Id",
+      "required": false
+    },
+    "kind": {
+      "type": "enum(rental,lease,subscription)",
+      "label": "Kind",
+      "required": true
+    },
+    "starts_at": {
+      "type": "datetime",
+      "label": "Starts At",
+      "required": true
+    },
+    "ends_at": {
+      "type": "datetime",
+      "label": "Ends At",
+      "required": true
+    },
+    "rate_total": {
+      "type": "decimal",
+      "label": "Rate Total",
+      "required": true
+    },
+    "deposit_required": {
+      "type": "decimal",
+      "label": "Deposit Required",
+      "required": true
+    },
+    "included_km": {
+      "type": "int",
+      "label": "Included Km",
+      "required": true
+    },
+    "excess_km_rate": {
+      "type": "decimal",
+      "label": "Excess Km Rate",
+      "required": true
+    },
+    "next_bill_date": {
+      "type": "date",
+      "label": "Next Bill Date",
+      "required": false
+    },
+    "period_rate": {
+      "type": "decimal",
+      "label": "Period Rate",
+      "required": false
+    },
+    "out_odometer": {
+      "type": "int",
+      "label": "Out Odometer",
+      "required": true
+    },
+    "in_odometer": {
+      "type": "int",
+      "label": "In Odometer",
+      "required": false
+    },
+    "extra_charges": {
+      "type": "decimal",
+      "label": "Extra Charges",
+      "required": false
+    },
+    "notes": {
+      "type": "long",
+      "label": "Notes",
+      "required": false
+    },
+    "replacement_km": {
+      "label": "Prior vehicle segment kilometres",
+      "type": "int",
+      "required": false
+    },
+    "return_branch_id": {
+      "label": "Actual return branch",
+      "type": "ref(branches)",
+      "required": false
+    }
+  },
+  "states": [
+    "draft",
+    "active",
+    "returned",
+    "closed",
+    "cancelled"
+  ],
+  "initial": "draft",
+  "transitions": {
+    "activate": [
+      "draft"
+    ],
+    "return": [
+      "active"
+    ],
+    "close": [
+      "returned"
+    ],
+    "cancel": [
+      "draft"
+    ]
+  }
+}
